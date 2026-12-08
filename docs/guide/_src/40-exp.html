@@ -1,0 +1,189 @@
+<!-- ======================= THÍ NGHIỆM ======================= -->
+<section class="board" id="predict" data-sec="s3" data-group="Thí nghiệm" data-title="Viết dự đoán trước khi chạy" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #predict .chk{display:grid;grid-template-columns:auto 1fr;gap:.25em .6em;font-size:calc(var(--u)*.98);align-items:baseline}
+    #predict .chk i{font-style:normal;font-weight:800;font-family:var(--f-mono)}
+    #predict .chk i.y{color:var(--ok)}#predict .chk i.n{color:var(--bad)}
+    #predict textarea{flex:1;min-height:calc(var(--u)*8)}
+    #predict .starters .chip{font-size:calc(var(--u)*.92)}
+  </style>
+  <div class="head"><div><div class="kick"><b>10</b>Trước A, B, C, D</div>
+    <h2>Một dự đoán tốt có ba thứ: cơ chế, metric, điều kiện.</h2>
+    <p class="lede">Runner giữ nguyên văn dự đoán <b>đầu tiên</b>. Đoán sai mà giải thích được vì sao sai vẫn là bài tốt; đoán chung chung thì không chấm được.</p></div></div>
+  <div class="body c2">
+    <div class="col">
+      <div style="display:flex;gap:.6em;align-items:center"><span class="small muted">Thí nghiệm</span><div class="seg" id="prExp"></div></div>
+      <div class="chips starters" id="prStart"></div>
+      <textarea class="txt" id="prText" placeholder="Tôi đoán … vì … (metric, điều kiện)"></textarea>
+      <div class="chk" id="prChk"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Lệnh (tự điền MSSV, đã thoát dấu nháy)</span>
+      <pre class="term" id="prCmd"></pre>
+      <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.8)">
+        <div class="callout bad"><b class="k">Không chấm được</b><span class="small">"Hungarian tốt hơn." · "HOTA sẽ tăng." · "Cấu hình mặc định là tốt nhất vì nó mặc định."</span></div>
+        <div class="callout ok"><b class="k">Chấm được</b><span class="small">"Tôi đoán [bậc / ô] cho [metric] [cao hơn / thấp hơn] [bao nhiêu, nếu dám] trên [tuning, normal], vì [cơ chế: điều gì trong cảnh làm hỏng hoặc cứu liên kết]."</span></div>
+      </div>
+      <div class="card tint small" id="prAbout"></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="pred-A"><span><code>predict A</code> trước <code>A</code></span></label><label class="check"><input type="checkbox" data-ck="pred-B"><span><code>predict B</code> trước <code>B</code></span></label><label class="check"><input type="checkbox" data-ck="pred-C"><span><code>predict C</code> trước <code>C</code></span></label><label class="check"><input type="checkbox" data-ck="pred-D"><span><code>predict D</code> trước lần thử D đầu tiên</span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="expA" data-sec="s3" data-group="Thí nghiệm" data-title="A · nhiễu Q × R và NIS" data-at="80" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #expA .gridA{display:grid;gap:4px;font:600 calc(var(--u)*.9) var(--f-mono)}
+    #expA .gridA span{text-align:center;padding:.5em 0;border-radius:.3em}
+    #expA .gridA .hd{color:var(--ink3);background:none}
+    #expA .gridA button{border:1px solid var(--line);background:var(--board);border-radius:.35em;padding:.55em 0;cursor:pointer;font:inherit;color:var(--ink2)}
+    #expA .gridA button.def{border-color:var(--ink);font-weight:800}
+    #expA .gridA button.same{background:var(--pt);border-color:var(--p)}
+    #expA .gridA button.on{background:var(--p);color:var(--board)}
+  </style>
+  <div class="head"><div><div class="kick"><b>11</b>Thí nghiệm A<span class="clk">1:20 → 1:35 · 15′</span></div>
+    <h2>12 cấu hình nhiễu. HOTA chọn một ô; NIS cho biết bộ lọc có "trung thực" không.</h2></div></div>
+  <div class="body c112">
+    <div class="col">
+      <span class="lbl">Lưới A (bấm một ô)</span>
+      <div class="gridA" id="gridA"></div>
+      <p class="small muted" style="margin:0" id="gridAsay"></p>
+      <div class="card tint small"><b>Runner làm gì:</b> mỗi ô chạy 4 seed tuning → chọn ô có HOTA trung bình cao nhất → chạy eval cho ô mặc định và ô được chọn. <span class="ab">σR×k nhân <b>độ lệch chuẩn</b> (phương sai ×k²).</span><span class="rb">σa = q·h và σ đo = r·h, h là chiều cao box.</span></div>
+      <pre class="term">$ python run_lab.py predict A --mssv <i class="ms">MSSV</i> --text '…'
+$ python run_lab.py A --mssv <i class="ms">MSSV</i></pre>
+    </div>
+    <div class="col">
+      <span class="lbl">NIS calibrator · ví dụ minh hoạ</span>
+      <div class="wfig"><svg id="nisFig" viewBox="0 0 430 300" role="img" aria-label="Histogram NIS so với χ²"></svg></div>
+      <div class="range" style="--c:var(--p)"><span>σ khai báo ÷ σ thật</span><input id="nisK" type="range" min="0.4" max="2.5" step="0.05" value="1"><output id="nisKO"></output></div>
+      <label class="check ab small"><input type="checkbox" id="nisGate"><span>chỉ tính cặp qua gate 9.21 (như trong tracker)</span></label>
+      <div class="card" id="nisOut" style="padding:calc(var(--u)*.6) calc(var(--u)*.9)"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Cùng tỉ lệ, khác cỡ · ví dụ minh hoạ</span>
+      <div class="card small">Bộ lọc 1-D đơn giản. Nhân <b>cả</b> Q và R với cùng một số c:
+        <div class="range" style="--c:var(--k);margin:.4em 0"><span>c</span><input id="ratC" type="range" min="0.25" max="4" step="0.05" value="1"><output id="ratCO"></output></div>
+        <dl class="kv" id="ratKv"></dl></div>
+      <div class="callout"><b class="k">Câu hỏi cho báo cáo</b><span class="small">Nếu <b class="qk">K</b> không đổi thì track đi qua cùng các vị trí. <span class="ab">Gate Mahalanobis của bạn dùng S;</span><span class="rb">Gate IoU của bạn chỉ nhìn box, không nhìn S;</span> vậy với hai ô cùng tỉ lệ trên lưới A, HOTA và NIS của bạn nên đổi thế nào? Kiểm bằng số của bạn.</span></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="expA-1"><span>Đã <code>predict A</code> (≥ 40 ký tự, có cơ chế)</span></label><label class="check"><input type="checkbox" data-ck="expA-2"><span>Đã chạy <code>A</code>; ghi NIS của ô chọn so với <span class="ab">2</span><span class="rb">4</span></span></label><label class="check"><input type="checkbox" data-ck="expA-3"><span>Tìm hai ô cùng tỉ lệ trong <code>results/A.csv</code></span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="todo7" data-sec="s1" data-group="Thí nghiệm" data-title="TODO 7 · ngoại hình / kiểm NIS" data-at="95" style="--c:var(--x);--ct:var(--xt)">
+  <style>
+    #todo7 .qz3{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.6)}
+    #todo7 .qz3 .card{display:flex;flex-direction:column;gap:.3em;padding:calc(var(--u)*.6)}
+    #todo7 .qz3 .card.right{border-color:var(--ok);background:var(--okt)}
+    #todo7 .qz3 .card.wrong{border-color:var(--bad);background:var(--badt)}
+  </style>
+  <div class="head"><div><div class="kick"><b>12</b>TODO 7<span class="rb">, 7b</span><span class="clk">1:35 → 1:50 · cùng TODO 8</span></div>
+    <h2 class="rb">Hai box chồng nhau thì IoU chịu thua. Ngoại hình (vector 16 chiều) phân biệt người, nhưng phải dùng có điều kiện.</h2>
+    <h2 class="ab">nis_check: biến một mảng NIS thành một kết luận về bộ lọc.</h2></div></div>
+  <!-- Robot -->
+  <div class="body c21 rb">
+    <div class="col">
+      <div class="wfig"><svg id="appFig" viewBox="0 0 760 380" role="img" aria-label="EMA của vector ngoại hình"></svg></div>
+      <div class="range" style="--c:var(--x)"><span>alpha (EMA)</span><input id="apA" type="range" min="0" max="0.98" step="0.02" value="0.9"><output id="apAO"></output></div>
+      <label class="check small"><input type="checkbox" id="apLow"><span>cập nhật cả từ detection điểm thấp (người bị che nửa)</span></label>
+      <p class="toy">vector ngoại hình thu về 2 chiều để vẽ được (lab dùng 16 chiều, đã chuẩn hoá độ dài 1). Khung 9–12: người bị che nửa, detection điểm thấp, ngoại hình nhiễu.</p>
+    </div>
+    <div class="col">
+      <span class="lbl">Luật trộn của BoT-SORT (fuse_appearance)</span>
+      <div class="range" style="--c:var(--cst)"><span>cost IoU</span><input id="fuI" type="range" min="0" max="1" step="0.01" value="0.3"><output id="fuIO"></output></div>
+      <div class="range" style="--c:var(--x)"><span>d_app = 1 − cos</span><input id="fuD" type="range" min="0" max="1" step="0.01" value="0.1"><output id="fuDO"></output></div>
+      <div class="card" id="fuOut"></div>
+      <details class="hint"><summary>Bí? Thử thế này · TODO 7, 7b</summary><div><ol class="small">
+        <li>Vector đã chuẩn hoá → cos = tích vô hướng. Cả ma trận (T, D) bằng một phép nhân ma trận.</li>
+        <li>Thứ tự: tính d_app, đặt 1 nếu quá xa (theo ngoại hình <b>hoặc</b> theo IoU), còn lại chia đôi, rồi lấy min với cost IoU; cặp đã là <code>INF_COST</code> giữ nguyên.</li>
+        <li>7b: track chưa có đặc trưng thì lấy luôn của detection; luôn chuẩn hoá về độ dài 1 sau khi trộn.</li></ol>
+        <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo7</pre></div></details>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="todo7-r1"><span><code>-k todo7</code> xanh (gồm 7b)</span></label></div>
+    </div>
+  </div>
+  <!-- AV -->
+  <div class="body c2 ab">
+    <div class="col">
+      <div class="card"><span class="lbl">nis_check(nis, dof=2) → dict</span>
+        <ul class="t small">
+          <li><code>mean</code>: trung bình NIS. Bộ lọc trung thực: ≈ dof.</li>
+          <li><code>frac_in_95</code>: tỉ lệ mẫu nằm trong khoảng 95 % của χ² (cận dưới, cận trên lấy từ <code>CHI2_95[dof]</code>).</li>
+          <li><code>verdict</code>: <b>overconfident</b> nếu mean &gt; 1.2·dof · <b>underconfident</b> nếu mean &lt; 0.8·dof · còn lại <b>consistent</b>.</li>
+          <li>Mảng rỗng: mean = nan, frac_in_95 = nan, verdict = <code>"no data"</code>. dof nhận 1–4.</li></ul></div>
+      <div class="callout"><b class="k">Vì sao ±20 %</b><span class="small">NIS chỉ tính trên cặp đã qua gate và được ghép: gate cắt đuôi nên trung bình lệch thấp một chút, ghép nhầm thì lệch cao. Thử ô "chỉ tính cặp qua gate" ở <a href="#expA" data-go="expA">trang A</a>.</span></div>
+      <details class="hint"><summary>Bí? Thử thế này · TODO 7</summary><div><ol class="small">
+        <li>Xử lý mảng rỗng <b>trước</b> khi chia: trả nan và "no data".</li>
+        <li>"Trong khoảng" tính cả hai đầu mút (≥ cận dưới và ≤ cận trên).</li>
+        <li>Thử với mảng 3 phần tử, tự tính tay mean và tỉ lệ trong khoảng rồi so.</li></ol>
+        <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo7</pre></div></details>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="todo7-a1"><span><code>-k todo7</code> xanh</span></label><label class="check"><input type="checkbox" data-ck="todo7-a2"><span>Đọc cột <code>NIS_verdict</code> trong <code>results/A.csv</code> (chạy lại A sau khi xong TODO 7 nếu cột còn ghi "TODO 7")</span></label></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Đoán kết luận · ví dụ minh hoạ (dof = 2)</span>
+      <div class="qz3" id="nisQuiz"></div>
+      <div class="callout warn"><b class="k">Tự kiểm (CHECKPOINTS)</b><span class="small">NIS trung bình 2.6 với phép đo 2 chiều nghĩa là gì? Bộ lọc tin mình quá, hay chưa đủ? Q hoặc R nên đổi theo hướng nào?</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="cmc" data-sec="s1" data-group="Thí nghiệm" data-title="TODO 8 · bù chuyển động camera" data-at="95" style="--c:var(--x);--ct:var(--xt)">
+  <div class="head"><div><div class="kick"><b>13</b><span class="rb">TODO 8 · Robot</span><span class="ab">Chỉ nhánh Robot · AV đọc lướt</span><span class="clk">1:35 → 1:50</span></div>
+    <h2>Robot quay → cả ảnh trượt ngang. Box dự đoán phải trượt theo, trước khi tính IoU.</h2>
+    <p class="lede">Không ai trong cảnh di chuyển; chỉ camera quay. Kéo yaw rồi bật / tắt bù chuyển động camera (CMC).</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="wfig"><svg id="cmcFig" viewBox="0 0 800 450" role="img" aria-label="Ảnh camera khi robot quay"></svg></div>
+      <div class="legend"><span><i style="background:var(--x)"></i>box dự đoán của track</span><span><i style="background:var(--z)"></i>detection khung này</span><span><i style="background:var(--cst)"></i>IoU</span></div>
+    </div>
+    <div class="col">
+      <div class="callout ab"><b class="k">Nhánh AV</b><span class="small">Không có TODO 8. Runner đã đổi phép đo LiDAR sang hệ world bằng pose của xe, nên chuyển động của chính xe không làm phép đo "trượt". Robot thì làm việc trong hệ ảnh, nên phải bù.</span></div>
+      <div class="range" style="--c:var(--k)"><span>yaw mỗi khung (rad)</span><input id="cmYaw" type="range" min="-0.1" max="0.1" step="0.005" value="0.03"><output id="cmYawO"></output></div>
+      <label class="check"><input type="checkbox" id="cmOn"><span>bật CMC: dời tâm box dự đoán theo H = K·R·K⁻¹</span></label>
+      <div class="card" id="cmOut"></div>
+      <details class="hint rb"><summary>Bí? Thử thế này · TODO 8</summary><div><ol class="small">
+        <li>Toạ độ thuần nhất: tâm (cx, cy) thành (cx, cy, 1), nhân <code>Hmat</code>, rồi <b>chia</b> cho thành phần thứ ba (test có kiểm phép chia này).</li>
+        <li>Chỉ đổi hai phần tử tâm; giữ w, h và mọi vận tốc. Trả mảng mới, không sửa <code>x</code>.</li>
+        <li><code>Hmat</code> đơn vị phải trả lại đúng trạng thái cũ.</li></ol>
+        <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo8</pre></div></details>
+      <div class="todo rb"><label class="check"><input type="checkbox" data-ck="cmc-1"><span><code>-k todo8</code> xanh</span></label><label class="check"><input type="checkbox" data-ck="cmc-2"><span>Trả lời: quay 0.05 rad, ảnh dời khoảng bao nhiêu pixel (tiêu cự 600 px)?</span></label></div>
+      <p class="toy">camera 1280 × 720, tiêu cự 600 px như lab; người đứng yên ở các khoảng cách khác nhau.</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="expB" data-sec="s3" data-group="Thí nghiệm" data-title="B · thang liên kết" data-at="110" style="--c:var(--s3);--ct:var(--s3t)">
+  <div class="head"><div><div class="kick"><b>14</b>Thí nghiệm B<span class="clk">1:50 → 2:00 · 10′</span></div>
+    <h2>Mỗi bậc thêm đúng một ý tưởng. Bậc nào đáng giá nhất, và có giống nhau ở cảnh đông không?</h2>
+    <p class="lede">Dùng q, r (hoặc σa, σR) đã chọn ở A. Mỗi bậc chạy ở <code>normal</code> và <code>dense</code>; runner chọn trên <code>normal</code>, còn eval chạy <b>mọi</b> bậc để bạn so sánh.</p></div></div>
+  <div class="body c21">
+    <div class="col"><div class="wfig"><svg id="ladFig" viewBox="0 0 860 440" role="img" aria-label="Thang liên kết của thí nghiệm B"></svg></div><p class="small muted" style="margin:0" id="ladCap"></p></div>
+    <div class="col">
+      <div class="card" id="ladInfo" style="flex:1"></div>
+      <pre class="term">$ python run_lab.py predict B --mssv <i class="ms">MSSV</i> --text '…'
+$ python run_lab.py B --mssv <i class="ms">MSSV</i></pre>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="expB-1"><span>Đã đoán bậc nào tăng HOTA nhiều nhất, và vì sao</span></label><label class="check"><input type="checkbox" data-ck="expB-2"><span>Đã chạy <code>B</code>; chép bảng eval mọi bậc (normal + dense) vào báo cáo</span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="expC" data-sec="s3" data-group="Thí nghiệm" data-title="C · vòng đời: n_init × max_age" data-at="120" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>#expC .cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.6)}#expC .cnt .card{padding:calc(var(--u)*.6) calc(var(--u)*.8)}</style>
+  <div class="head"><div><div class="kick"><b>15</b>Thí nghiệm C<span class="clk">2:00 → 2:05 · 5′</span></div>
+    <h2>Xác nhận nhanh thì bắt cả bóng ma. Giữ lâu thì nối lại được người bị che, nhưng cũng giữ cả track cũ.</h2></div></div>
+  <div class="body c31">
+    <div class="col">
+      <div class="wfig"><svg id="lcFig" viewBox="0 0 860 380" role="img" aria-label="Dòng thời gian vòng đời track"></svg></div>
+      <div class="legend"><span><i style="background:var(--z)"></i>có detection</span><span><i style="background:var(--p)"></i>tentative</span><span><i style="background:var(--x)"></i>confirmed, được xuất</span><span><i style="background:var(--x);opacity:.3"></i>confirmed, đang coast (không xuất)</span><span><i style="background:var(--y)"></i>đổi ID</span></div>
+      <div class="cnt" id="lcCnt"></div>
+    </div>
+    <div class="col">
+      <div class="range"><span>n_init</span><input id="lcN" type="range" min="1" max="6" step="1" value="3"><output id="lcNO"></output></div>
+      <div class="range"><span>max_age</span><input id="lcA" type="range" min="1" max="20" step="1" value="6"><output id="lcAO"></output></div>
+      <p class="toy">liên kết "biết trước" (mỗi detection đã gắn đúng vật), 40 khung, ba vật và ba bóng ma. Chỉ vòng đời thay đổi.</p>
+      <span class="lbl">Lưới C của nhánh bạn</span>
+      <div id="gridC"></div>
+      <pre class="term">$ python run_lab.py predict C --mssv <i class="ms">MSSV</i> --text '…'
+$ python run_lab.py C --mssv <i class="ms">MSSV</i></pre>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="expC-1"><span>Đã chạy <code>C</code>; ghi FP và IDSW của ô chọn so với mặc định</span></label></div>
+    </div>
+  </div>
+</section>

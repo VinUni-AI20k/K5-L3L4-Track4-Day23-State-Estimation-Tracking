@@ -1,0 +1,132 @@
+<!-- ======================= BẮT ĐẦU ======================= -->
+<section class="board cover" id="start" data-sec="s0" data-group="Bắt đầu" data-title="Lab N23 trong một trang" style="--c:var(--x);--ct:var(--xt)">
+  <style>
+    .cover .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0}
+    .cover h1{font:800 calc(var(--u)*3.6)/1.04 var(--f-display);letter-spacing:-.025em;margin:calc(var(--u)*.5) 0 calc(var(--u)*1)}
+    .cover h1 em{font-style:normal;color:var(--x)}
+    .cover .one{font-size:calc(var(--u)*1.4);line-height:1.42;color:var(--ink2);margin:0 0 calc(var(--u)*1.1)}
+    .cover .one b{color:var(--ink)}
+    .cover .must{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.5) calc(var(--u)*.85);font-size:calc(var(--u)*1.13);align-items:center}
+    .cover .must i{font-style:normal;display:grid;place-items:center;width:calc(var(--u)*2.0);height:calc(var(--u)*2.0);border-radius:calc(var(--u)*.5);font:700 calc(var(--u)*.95) var(--f-mono);color:var(--board)}
+    .cover .shots{display:grid;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1);min-height:0}
+    .cover .sc{position:relative;min-height:0;border-radius:calc(var(--u)*.8);overflow:hidden;border:2px solid transparent;cursor:pointer}
+    .cover .sc.mine{border-color:var(--x)}
+    .cover .sc img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+    .cover .sc .cap{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*.7) calc(var(--u)*1);background:linear-gradient(transparent,rgba(8,10,14,.86) 38%);color:#f1f3f7;font-size:calc(var(--u)*.98);line-height:1.35}
+    .cover .sc .cap b{font-size:1.15em}
+    .cover .sc .pick{position:absolute;top:calc(var(--u)*.7);right:calc(var(--u)*.7);background:#f1f3f7;color:#14171d;border:0;border-radius:.5em;padding:.3em .8em;font-weight:700;font-size:calc(var(--u)*.95);cursor:pointer}
+    .cover .sc.mine .pick{background:var(--x);color:#fff}
+    .cover .map{height:calc(var(--u)*9.6);margin-top:calc(var(--u)*1.1)}
+    .cover .map .seg{cursor:pointer}
+    .cover .map .seg:hover rect{opacity:.85}
+  </style>
+  <div class="hero">
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="lbl">Lab N23 · Track 4 · 3 giờ · bài cá nhân</div>
+      <h1>Detector thấy từng khung.<br><em>Bạn giữ cho ID đứng yên.</em></h1>
+      <p class="one"><b>Viết lõi của một multi-object tracker theo kiểu tracking-by-detection, rồi đo nó bằng HOTA, IDF1, MOTA.</b> Mỗi thí nghiệm đi theo một nhịp: dự đoán trước, chạy sau, giải thích bằng số.</p>
+      <div class="must">
+        <i style="background:var(--x)">KF</i><span><b>Kalman filter</b>: predict, update dạng Joseph, NIS</span>
+        <i style="background:var(--cst)">C</i><span><b>Cost và gate</b>: <span class="ab">Mahalanobis cho tâm vật 2D</span><span class="rb">IoU cho box ảnh</span>; <b>Hungarian</b> và greedy</span>
+        <i style="background:var(--g)">L</i><span><b>Vòng đời track</b>: tentative → confirmed → deleted</span>
+        <i style="background:var(--k)">+</i><span><b>ByteTrack</b><span class="rb">, ngoại hình + EMA, bù chuyển động camera</span><span class="ab">, kiểm NIS</span>: mỗi ý tưởng sửa một kiểu lỗi</span>
+        <i style="background:var(--s3)">A–D</i><span><b>Bốn thí nghiệm</b>: nhiễu Q × R, thang liên kết, vòng đời, và một thí nghiệm của riêng bạn</span>
+      </div>
+      <div class="grow1"></div>
+      <p class="muted small" style="margin:.6em 0 0">Đang xem nhánh <b class="brname">Robot</b>. Đổi nhánh ở thanh bên trái hoặc bấm ảnh bên phải. Mọi lệnh trong hướng dẫn tự điền MSSV bạn nhập ở thanh bên.</p>
+    </div>
+    <div class="shots">
+      <div class="sc" data-pick="av"><img src="assets/av-view.jpg" alt="Trình xem 3D của AI20K-AV-SIM: đường nhiều làn, LiDAR, box của track"><button class="pick" type="button">Chọn AV</button>
+        <div class="cap"><b>AV · giờ cao điểm</b><br>Đường 3 làn, xe máy lượn, xe buýt dừng che cả làn. Phép đo: tâm vật từ LiDAR, hệ world, <code style="background:rgba(255,255,255,.15)">x = [px, py, vx, vy]</code>.</div></div>
+      <div class="sc" data-pick="robot"><img src="assets/robot-view.jpg" alt="Trình xem nhánh Robot: ảnh camera với box track theo màu ID và bản đồ từ trên xuống"><button class="pick" type="button">Chọn Robot</button>
+        <div class="cap"><b>Robot · đi giữa đám đông</b><br>Camera 1280×720 trên robot đi trong sảnh có cột. Phép đo: box ảnh + điểm + vector ngoại hình 16 chiều. Robot quay → cả ảnh trượt.</div></div>
+    </div>
+  </div>
+  <svg class="map" id="mapSvg" viewBox="0 0 1000 96" preserveAspectRatio="none" role="img" aria-label="Lịch 3 giờ, bấm một chặng để mở"></svg>
+  <div class="foot"><span><kbd>→</kbd> đi tiếp · <kbd>/</kbd> tìm · <kbd>D</kbd> sáng/tối · <kbd>B</kbd> đổi nhánh</span><button class="next" data-go="setup">Bắt đầu →</button></div>
+</section>
+
+<section class="board" id="setup" data-sec="s0" data-group="Bắt đầu" data-title="Cài đặt và seed của bạn" data-at="0" style="--c:var(--s0);--ct:var(--s0t)">
+  <style>
+    #setup .bigms{font:700 calc(var(--u)*1.6) var(--f-mono);width:100%;border:2px solid var(--line);border-radius:.4em;padding:.25em .5em;background:var(--board);color:var(--ink)}
+    #setup .brbig{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.6)}
+    #setup .brbig button{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.55) calc(var(--u)*.9);font-size:calc(var(--u)*.98);line-height:1.3}
+    #setup .brbig button b{display:block;font-size:1.2em}
+    #setup .brbig button.on{border-color:var(--ink);background:var(--tint)}
+  </style>
+  <div class="head"><div><div class="kick"><b>00</b>Bắt đầu<span class="clk">0:00 · 10′ · nên làm trước buổi học</span></div>
+    <h2>Fork, cài ba thư viện, chạy <code>check</code>. Seed của bạn sinh từ MSSV.</h2></div></div>
+  <div class="body c2">
+    <div class="col">
+      <div class="grid2" style="display:grid;grid-template-columns:1fr 1.25fr;gap:calc(var(--u)*1)">
+        <div class="field">1 · MSSV của bạn (chỉ lưu trong trình duyệt này)<input class="bigms" id="mssv2" type="text" autocomplete="off" spellcheck="false" placeholder="20241234" maxlength="20"></div>
+        <div class="field">2 · Nhánh chính<div class="brbig" id="brbig"><button type="button" data-br="av"><b>AV</b>LiDAR, xe, hệ world</button><button type="button" data-br="robot"><b>Robot</b>camera, người, box ảnh</button></div></div>
+      </div>
+      <div style="display:flex;gap:.6em;align-items:center"><span class="muted small">3 · Hệ điều hành</span><div class="seg" id="osSeg"></div></div>
+      <pre class="term" id="setupCmd"></pre>
+      <div class="callout"><b class="k">Tên fork</b><span class="small">Đặt tên theo quy tắc nộp bài ngay khi fork, ví dụ <code id="repoEx">K5-L3-Track4-DAY23-HoVaTen-MSSV-ROBOT</code>. Fork của repo public cũng là public. Trang <a href="#submit" data-go="submit">Nộp bài</a> có ô dựng tên.</span></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Bạn sẽ thấy (đầu ra của <code>check</code>)</span>
+      <pre class="term nocopy" id="checkOut"></pre>
+      <div class="todo card">
+        <span class="lbl">Việc của trang này</span>
+        <label class="check"><input type="checkbox" data-ck="setup-1"><span>Fork, đặt tên đúng, clone về máy</span></label>
+        <label class="check"><input type="checkbox" data-ck="setup-2"><span>Tạo <code>.venv</code>, cài <code>requirements.txt</code> (chỉ numpy, scipy, pytest)</span></label>
+        <label class="check"><input type="checkbox" data-ck="setup-3"><span><code>check</code> in đúng 4 seed tuning khớp với khung trên</span></label>
+        <label class="check"><input type="checkbox" data-ck="setup-4"><span><code>git var GIT_AUTHOR_IDENT</code> không báo <i>Author identity unknown</i></span></label>
+      </div>
+      <p class="small muted" style="margin:0">Mọi lệnh Python chạy trong <code>src/<span class="bdir">robot</span>/</code>. Khung bên trái tự tính seed bằng đúng công thức của runner (SHA-256 của MSSV), để bạn so với máy mình: lệch nghĩa là gõ sai MSSV.</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="rhythm" data-sec="s0" data-group="Bắt đầu" data-title="Luật chơi: dự đoán, tuning, eval" style="--c:var(--s0);--ct:var(--s0t)">
+  <style>
+    #rhythm .quiz{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.6)}
+    #rhythm .q{border:1px solid var(--line);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.55) calc(var(--u)*.8);font-size:calc(var(--u)*.98);background:var(--board);display:flex;flex-direction:column;gap:.35em}
+    #rhythm .q .a{display:flex;gap:.4em}
+    #rhythm .q .a button{border:1px solid var(--line);background:var(--board);border-radius:.4em;padding:.1em .7em;cursor:pointer;font-size:.92em}
+    #rhythm .q.right{border-color:var(--ok);background:var(--okt)}
+    #rhythm .q.wrong{border-color:var(--bad);background:var(--badt)}
+    #rhythm .q .why{display:none;font-size:.92em;color:var(--ink2)}
+    #rhythm .q.right .why,#rhythm .q.wrong .why{display:block}
+  </style>
+  <div class="head"><div><div class="kick"><b>01</b>Luật chơi</div>
+    <h2>Dự đoán trước. Chọn trên tuning. Báo trên eval.</h2>
+    <p class="lede">Runner giữ luật giúp bạn và ghi mọi lần chạy vào <code>results/runs.csv</code>. Hiểu hình bên trái, rồi thử 8 tình huống bên phải.</p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <svg viewBox="0 0 560 400" class="fig" id="rhythmSvg" role="img" aria-label="Nhịp của một thí nghiệm và hai bộ seed"></svg>
+    </div>
+    <div class="col">
+      <span class="lbl">Đúng luật hay không? Bấm để kiểm</span>
+      <div class="quiz" id="quiz"></div>
+      <p class="small muted" style="margin:0">Vi phạm luật về dự đoán, chọn trên eval hoặc sửa tệp given → <b>trần 60 điểm</b> (xem <code>RULES.md</code>).</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="loop" data-sec="s0" data-group="Bắt đầu" data-title="Một khung đi qua tracker" style="--c:var(--x);--ct:var(--xt)">
+  <style>
+    #loop .stv{display:grid;grid-template-columns:auto 1fr;gap:.3em .8em;font-size:calc(var(--u)*1.08);align-items:baseline}
+    #loop .stv code{white-space:normal}
+    #loopFig .st{cursor:pointer}
+    #loopFig .st rect{transition:opacity .15s}
+    #loopFig .st:hover rect.bx{opacity:.85}
+    #loopFig .st.on rect.bx{stroke:var(--ink);stroke-width:3}
+  </style>
+  <div class="head"><div><div class="kick"><b>02</b>Bức tranh lớn</div>
+    <h2>Mỗi khung: dự đoán, so, ghép, sửa, quyết sống chết.</h2>
+    <p class="lede">Detector cho phép đo từ đầu. Bạn viết các hộp có số TODO. Bấm từng hộp để xem nó làm gì và nằm ở trang nào.</p></div></div>
+  <div class="body c31">
+    <div class="col"><div class="wfig"><svg id="loopFig" viewBox="0 0 900 430" role="img" aria-label="Vòng lặp một khung của tracker"></svg></div></div>
+    <div class="col">
+      <div class="card" id="loopInfo" style="flex:1"></div>
+      <div class="card tint"><span class="lbl">Trạng thái và phép đo</span>
+        <div class="stv ab"><b class="qx">x</b><span><code>[px, py, vx, vy]</code></span><b class="qz">z</b><span><code>[px, py]</code> (m, hệ world)</span><b class="qp">P</b><span>4 × 4, độ bất định của <b class="qx">x</b></span></div>
+        <div class="stv rb"><b class="qx">x</b><span><code style="white-space:normal">[cx, cy, w, h, vcx, vcy, vw, vh]</code></span><b class="qz">z</b><span><code>[cx, cy, w, h]</code> (pixel)</span><b class="qp">P</b><span>8 × 8; nhiễu tỉ lệ chiều cao box h</span></div>
+      </div>
+    </div>
+  </div>
+</section>

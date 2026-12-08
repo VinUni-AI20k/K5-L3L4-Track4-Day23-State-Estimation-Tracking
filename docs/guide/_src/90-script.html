@@ -1,0 +1,848 @@
+  </div></div>
+</section>
+</div>
+
+<div class="search" id="search" role="dialog" aria-label="Tìm">
+  <div class="box"><input id="q" type="search" placeholder="Tìm: Joseph, gate, ByteTrack, predict, FAIL, view…" autocomplete="off">
+    <ul id="qres"></ul><div class="hint2"><kbd>↑</kbd> <kbd>↓</kbd> chọn · <kbd>Enter</kbd> mở · <kbd>Esc</kbd> đóng</div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const store={get(k,d){try{const v=localStorage.getItem("n23g:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("n23g:"+k,JSON.stringify(v))}catch(e){}}};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)if(attrs[k]!=null)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+function rng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"–";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const DATA=window.N23||{};
+function seg(host,items,val,on){host.innerHTML="";items.forEach(([k,t])=>{const b=h(`<button type="button">${t}</button>`);b.dataset.k=k;b.classList.toggle("on",k===val);b.onclick=()=>{$$("button",host).forEach(x=>x.classList.remove("on"));b.classList.add("on");on(k)};host.appendChild(b)})}
+function bindRange(id,f,fm){const i=$("#"+id),o=$("#"+id+"O");const up=()=>{if(o)o.textContent=fm?fm(+i.value):i.value;f&&f()};i.addEventListener("input",up);return up}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function dragify(svg,node,onMove){node.classList.add("drag");node.style.touchAction="none";
+  node.addEventListener("pointerdown",e=>{e.preventDefault();node.setPointerCapture(e.pointerId);
+    const mv=ev=>onMove(svgPt(svg,ev));const up=()=>{node.removeEventListener("pointermove",mv);node.removeEventListener("pointerup",up);node.removeEventListener("pointercancel",up)};
+    node.addEventListener("pointermove",mv);node.addEventListener("pointerup",up);node.addEventListener("pointercancel",up)})}
+function ellipse(parent,cx,cy,cov,k,attrs){const[a,b,c]=cov;const tr=a+c,dt=a*c-b*b,disc=Math.sqrt(Math.max(0,tr*tr/4-dt));
+  const l1=tr/2+disc,l2=Math.max(0,tr/2-disc);const ang=0.5*Math.atan2(2*b,a-c)*180/Math.PI;
+  return el("ellipse",Object.assign({cx,cy,rx:k*Math.sqrt(l1),ry:k*Math.sqrt(l2),transform:`rotate(${ang} ${cx} ${cy})`},attrs),parent)}
+function arrowDefs(svg,id,cls){const d=el("defs",{},svg);const m=el("marker",{id:"mk-"+id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},d);el("path",{d:"M0 0 L 10 5 L 0 10 z",class:cls},m)}
+
+/* ================= SHA-256 (seed = runner formula, computed locally) ================= */
+function sha256(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes=[...new TextEncoder().encode(str)];const l=bytes.length*8;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);
+  for(let i=7;i>=0;i--)bytes.push(i>3?0:(l>>>(i*8))&255);
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Array(64);const r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<bytes.length;o+=64){for(let i=0;i<16;i++)w[i]=(bytes[o+4*i]<<24)|(bytes[o+4*i+1]<<16)|(bytes[o+4*i+2]<<8)|bytes[o+4*i+3];
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let[a,b,c,d,e,f,g,hh]=H;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+    H=H.map((x,i)=>(x+[a,b,c,d,e,f,g,hh][i])|0)}
+  const out=[];H.forEach(x=>{out.push((x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255)});return out}
+function seedsFor(mssv,branch){const used=new Set(),out={tuning:[],eval:[]};
+  for(const[split,tag]of[["tuning","T"],["eval","E"]]){let i=0;while(out[split].length<4){const b=sha256(`ai20k|day23|${branch}|${mssv}|${tag}${i}`);
+    const v=((b[0]|(b[1]<<8)|(b[2]<<16))+b[3]*16777216)%1000000;if(!used.has(v)){used.add(v);out[split].push(v)}i++}}return out}
+const pyList=a=>"["+a.join(", ")+"]";
+
+/* ================= copilot state: MSSV, branch, OS ================= */
+const S={br:store.get("br","robot"),mssv:store.get("mssv",""),os:store.get("os","unix"),lvl:store.get("lvl","L3")};
+const okM=m=>/^[A-Za-z0-9]{4,20}$/.test(m);
+const M=()=>okM(S.mssv)?S.mssv:"MSSV";
+const updaters=[];function onState(f){updaters.push(f)}
+function refresh(){document.documentElement.dataset.br=S.br;
+  $$("i.ms").forEach(x=>x.textContent=M());$$(".bdir").forEach(x=>x.textContent=S.br);$$(".bup").forEach(x=>x.textContent=S.br.toUpperCase());
+  $$(".brname").forEach(x=>x.textContent=S.br==="av"?"AV":"Robot");$$(".other").forEach(x=>x.textContent=S.br==="av"?"Robot":"AV");
+  $$("#brseg button,#brbig button").forEach(b=>b.classList.toggle("on",b.dataset.br===S.br));
+  $$(".cover .sc").forEach(c=>c.classList.toggle("mine",c.dataset.pick===S.br));
+  ["#mssv","#mssv2"].forEach(s=>{const i=$(s);if(i&&document.activeElement!==i)i.value=S.mssv;if(i)i.classList.toggle("badv",!!S.mssv&&!okM(S.mssv))});
+  updaters.forEach(f=>{try{f()}catch(e){console.error(e)}});fixCopies()}
+function setBr(b){S.br=b;store.set("br",b);refresh()}
+$$("#brseg button,#brbig button").forEach(b=>b.onclick=()=>setBr(b.dataset.br));
+$$(".cover .sc").forEach(c=>c.onclick=()=>setBr(c.dataset.pick));
+["#mssv","#mssv2"].forEach(s=>{const i=$(s);if(!i)return;i.addEventListener("input",()=>{S.mssv=i.value.trim();store.set("mssv",S.mssv);refresh()})});
+
+/* copy buttons: copy the lines that start with "$ " (or the whole block) */
+function addCopy(p){if(p.classList.contains("nocopy")||$(".copy",p))return;const b=h(`<button class="copy" type="button">copy</button>`);
+  b.onclick=()=>{const raw=p.innerText.replace(/^copy\n?/,"").replace(/^đã copy\n?/,"");let lines=raw.split("\n");const cmd=lines.filter(l=>/^\$ /.test(l)).map(l=>l.replace(/^\$ /,""));
+    const txt=(cmd.length?cmd.join("\n"):raw).trim();
+    const done=()=>{b.textContent="đã copy";b.classList.add("done");setTimeout(()=>{b.textContent="copy";b.classList.remove("done")},1400)};
+    if(navigator.clipboard&&window.isSecureContext!==false){navigator.clipboard.writeText(txt).then(done,()=>fallback(txt)&&done())}else if(fallback(txt))done();else b.textContent="chọn tay"};
+  p.prepend(b)}
+function fallback(t){try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}}
+function fixCopies(){$$("pre.term").forEach(addCopy)}
+function setTerm(node,html){node.innerHTML=html;addCopy(node)}
+function q1(s){if(S.os==="ps")return"'"+s.replace(/'/g,"''")+"'";if(S.os==="cmd")return'"'+s.replace(/"/g,"'")+'"';return"'"+s.replace(/'/g,"'\\''")+"'"}
+
+/* ================= shell: boards, toc, keys ================= */
+const boards=$$(".board"),toc=$("#toc");let cur=0;
+const seen=new Set(store.get("seen",[]));const ck=store.get("ck",{});
+const narrow=matchMedia("(max-width: 900px), (max-height: 520px)");
+let lastGroup="";
+boards.forEach((b,i)=>{if(b.dataset.group!==lastGroup){lastGroup=b.dataset.group;toc.appendChild(h(`<h6>${lastGroup}</h6>`))}
+  const a=h(`<a href="#${b.id}"><i style="background:var(--${b.dataset.sec});color:var(--${b.dataset.sec})"></i><span>${i+1}. ${b.dataset.title}</span><small></small></a>`);
+  a.addEventListener("click",e=>{e.preventDefault();show(i);$("#rail").classList.remove("open")});toc.appendChild(a);b._a=a});
+function boardChecks(b){return $$("input[data-ck]",b).filter(x=>x.offsetParent!==null||!narrow.matches&&!x.closest(".ab,.rb")||(x.closest(".ab")&&S.br==="av")||(x.closest(".rb")&&S.br==="robot")||!x.closest(".ab,.rb"))}
+function visibleChecks(b){return $$("input[data-ck]",b).filter(x=>{const ab=x.closest(".ab"),rb=x.closest(".rb");return !(ab&&S.br!=="av")&&!(rb&&S.br!=="robot")})}
+function tocCounts(){boards.forEach(b=>{const cs=visibleChecks(b);const sm=$("small",b._a);if(!cs.length){sm.textContent="";b._a.classList.remove("done");return}
+  const n=cs.filter(x=>x.checked).length;sm.textContent=n===cs.length?"✓":n+"/"+cs.length;b._a.classList.toggle("done",n===cs.length)})}
+$$("input[data-ck]").forEach(x=>{x.checked=!!ck[x.dataset.ck];x.addEventListener("change",()=>{ck[x.dataset.ck]=x.checked;store.set("ck",ck);tocCounts();clockTick();updaters.forEach(f=>f.ck&&f())})});
+function mark(i){const b=boards[i];seen.add(b.id);store.set("seen",[...seen]);boards.forEach(x=>{x._a.classList.toggle("seen",seen.has(x.id)&&x!==b);x._a.classList.toggle("on",x===b)});
+  b._a.scrollIntoView({block:"nearest"});$("#crumb").textContent=b.dataset.group+" · "+b.dataset.title;$("#count").textContent=(i+1)+" / "+boards.length;
+  const bar=$("#progbar");bar.style.width=((i+1)/boards.length*100)+"%";bar.style.background=`var(--${b.dataset.sec})`;document.title="N23 Lab Copilot · "+b.dataset.title}
+function show(i,push=true){i=clamp(i,0,boards.length-1);
+  if(narrow.matches){cur=i;mark(i);boards[i].scrollIntoView({behavior:"smooth",block:"start"});if(push)history.replaceState(null,"","#"+boards[i].id);if(boards[i]._onShow)boards[i]._onShow();return}
+  if(document.activeElement&&boards[cur].contains(document.activeElement))document.activeElement.blur();
+  boards[cur].classList.remove("on");cur=i;const b=boards[i];b.classList.add("on");mark(i);
+  if(push)history.replaceState(null,"","#"+b.id);if(b._onShow)b._onShow()}
+function go(id){const i=boards.findIndex(b=>b.id===id);if(i>=0)show(i)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
+$("#prev").onclick=()=>show(cur-1);$("#next").onclick=()=>show(cur+1);
+$("#menu").onclick=()=>$("#rail").classList.toggle("open");
+const typing=t=>t&&((t.tagName==="INPUT"&&!["range","checkbox"].includes(t.type))||t.tagName==="TEXTAREA"||t.tagName==="SELECT");
+let digitBuf="",digitT=0;
+document.addEventListener("keydown",e=>{
+  if($("#search").classList.contains("on"))return;if(typing(e.target))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.type==="range"&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(cur-1)}
+  else if(e.key==="Home"){show(0)}else if(e.key==="End"){show(boards.length-1)}
+  else if(e.key==="/"){e.preventDefault();openSearch()}
+  else if(e.key==="d"||e.key==="D"){toggleTheme()}
+  else if(e.key==="b"||e.key==="B"){setBr(S.br==="av"?"robot":"av")}
+  else if(/^[0-9]$/.test(e.key)){const now=Date.now();digitBuf=(now-digitT<700?digitBuf:"")+e.key;digitT=now;const n=+digitBuf;if(n>=1&&n<=boards.length)show(n-1)}
+});
+if(narrow.matches&&"IntersectionObserver"in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const i=boards.indexOf(en.target);if(i>=0&&i!==cur){cur=i;mark(i);history.replaceState(null,"","#"+boards[i].id)}}})},{rootMargin:"-45% 0px -50% 0px"});boards.forEach(b=>io.observe(b))}
+function applyTheme(t){document.documentElement.dataset.theme=t;$("#theme").textContent=t==="dark"?"☀ Sáng":"☾ Tối"}
+function toggleTheme(){const t=document.documentElement.dataset.theme==="dark"?"light":"dark";store.set("theme",t);applyTheme(t)}
+applyTheme(store.get("theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+$("#theme").onclick=toggleTheme;
+
+/* ================= session clock vs CHECKPOINTS ================= */
+const PLAN=[[0,"Cài đặt","setup"],[10,"TODO 1–2","todo12"],[40,"TODO 3","gate"],[55,"TODO 4","assign"],[65,"TODO 5–6","byte"],[80,"Thí nghiệm A","expA"],[95,"TODO 7–8","todo7"],[110,"Thí nghiệm B","expB"],[120,"Thí nghiệm C","expC"],[125,"diagnose · view","diagnose"],[135,"Thí nghiệm D","expD"],[150,"Báo cáo · verify","report"],[180,"Hết giờ",null]];
+const STEPBOARDS={setup:["setup"],todo12:["todo12"],gate:["gate"],assign:["assign"],byte:["life","byte"],expA:["expA"],todo7:["todo7","cmc"],expB:["expB"],expC:["expC"],diagnose:["diagnose","view"],expD:["expD"],report:["report","verify","submit"]};
+let clk=store.get("clk",{start:null,acc:0});
+function elapsedMin(){return(clk.acc+(clk.start?Date.now()-clk.start:0))/60000}
+const hm=m=>Math.floor(m/60)+":"+String(Math.floor(m%60)).padStart(2,"0");
+function stepDone(k){const ids=STEPBOARDS[k]||[];let n=0,t=0;ids.forEach(id=>{const b=$("#"+id);if(!b)return;visibleChecks(b).forEach(x=>{t++;if(x.checked)n++})});return t>0&&n===t}
+function clockTick(){const m=elapsedMin();$("#clk").textContent=hm(m);$("#clkbtn").textContent=clk.start?"❚❚":"▶";
+  let pi=0;for(let i=0;i<PLAN.length;i++)if(m>=PLAN[i][0])pi=i;
+  let si=PLAN.findIndex(p=>p[2]&&!stepDone(p[2]));if(si<0)si=PLAN.length-1;
+  const st=$("#clkst");
+  if(!clk.start&&clk.acc===0){$("#clkplan").textContent="Bấm ▶ khi bắt đầu buổi lab";st.textContent=`Việc kế tiếp: ${PLAN[si][1]}`;st.className="st on";return}
+  $("#clkplan").innerHTML=`Kế hoạch lúc này: <b>${PLAN[pi][1]}</b> (${hm(PLAN[pi][0])})`;
+  const endPlan=PLAN[si+1]?PLAN[si+1][0]:180;
+  if(si===PLAN.length-1){st.textContent="Xong mọi bước. Kiểm verify và nộp.";st.className="st ahead"}
+  else if(m>endPlan+2){st.textContent=`Bạn đang ở ${PLAN[si][1]} · chậm khoảng ${Math.round(m-endPlan)}′`;st.className="st behind"}
+  else if(m<PLAN[si][0]-2){st.textContent=`Bạn đang ở ${PLAN[si][1]} · nhanh hơn ${Math.round(PLAN[si][0]-m)}′`;st.className="st ahead"}
+  else{st.textContent=`Bạn đang ở ${PLAN[si][1]} · đúng nhịp`;st.className="st on"}}
+$("#clkbtn").onclick=()=>{if(clk.start){clk.acc+=Date.now()-clk.start;clk.start=null}else clk.start=Date.now();store.set("clk",clk);clockTick()};
+$("#clk").title="Bấm đúp để đặt lại đồng hồ";$("#clk").ondblclick=()=>{clk={start:null,acc:0};store.set("clk",clk);clockTick()};
+setInterval(clockTick,15000);
+
+/* ================= search ================= */
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const IDX=boards.map((b,i)=>({i,t:b.dataset.title,g:b.dataset.group,c:b.dataset.sec,x:fold(b.dataset.title+" "+b.textContent.replace(/\s+/g," "))}));
+let qsel=0,qhits=[];
+function openSearch(){$("#search").classList.add("on");$("#q").value="";runQ();setTimeout(()=>$("#q").focus(),10)}
+function closeSearch(){$("#search").classList.remove("on")}
+function runQ(){const ws=fold($("#q").value).split(/\s+/).filter(Boolean);qhits=IDX.filter(d=>ws.every(w=>d.x.includes(w))).slice(0,12);qsel=0;
+  $("#qres").innerHTML=qhits.map((d,k)=>{let sn="";if(ws.length){const p=d.x.indexOf(ws[0]);sn=boards[d.i].textContent.replace(/\s+/g," ").slice(Math.max(0,p-40),p+80)}
+    return`<li data-i="${d.i}" class="${k===0?"sel":""}"><i style="background:var(--${d.c})"></i><b>${d.i+1}. ${esc(d.t)}</b><span>${esc(sn||d.g)}</span></li>`}).join("")||"<li><span>Không thấy.</span></li>"}
+$("#openSearch").onclick=openSearch;$("#q").addEventListener("input",runQ);
+$("#search").addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li){closeSearch();show(+li.dataset.i)}else if(e.target.id==="search")closeSearch()});
+$("#q").addEventListener("keydown",e=>{const lis=$$("#qres li[data-i]");if(e.key==="Escape")closeSearch();
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();qsel=clamp(qsel+(e.key==="ArrowDown"?1:-1),0,lis.length-1);lis.forEach((l,k)=>l.classList.toggle("sel",k===qsel))}
+  else if(e.key==="Enter"&&lis[qsel]){closeSearch();show(+lis[qsel].dataset.i)}});
+
+/* ================= cover: 3-hour map ================= */
+(function(){const svg=$("#mapSvg");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  const SEG=[[0,10,"","setup","s0","Cài đặt"],[10,40,"Kalman · TODO 1–2","todo12","x"],[40,80,"TODO 3–6","gate","cst","gate · gán · vòng đời · ByteTrack"],[80,95,"A","expA","s3"],[95,110,"TODO 7–8","todo7","x"],[110,120,"B","expB","s3"],[120,125,"C","expC","s3"],[125,135,"","diagnose","s4","diagnose · view"],[135,150,"D","expD","s3"],[150,180,"Báo cáo","report","s5","verify · nộp"]];
+  const X=m=>6+m*(988/180);
+  SEG.forEach(([a,b,t,go,c,up])=>{const g=el("g",{class:"seg","data-go":go},svg);el("rect",{x:X(a)+1,y:30,width:X(b)-X(a)-2,height:34,rx:6,style:`fill:var(--${c})`},g);
+    if(t)el("text",{x:(X(a)+X(b))/2,y:52.5,"text-anchor":"middle","font-size":15,"font-weight":700,style:"fill:var(--board)"},g,t);
+    if(up)el("text",{x:a===0?X(a)+2:(X(a)+X(b))/2,y:22,"text-anchor":a===0?"start":"middle","font-size":15,"font-weight":700,style:`fill:var(--${c})`},g,up);
+    el("title",{},g,up||t)});
+  [0,30,60,90,120,150,180].forEach(m=>el("text",{x:X(m),y:86,"text-anchor":m===0?"start":m===180?"end":"middle","font-size":15,class:"lab"},svg,hm(m)));
+})();
+
+/* ================= setup ================= */
+(function(){const SEGS=[["unix","macOS / Linux"],["ps","PowerShell"],["cmd","CMD"]];
+  seg($("#osSeg"),SEGS,S.os,k=>{S.os=k;store.set("os",k);refresh()});
+  const TODOS={robot:["kf_predict","kf_update","iou_cost","associate","lifecycle_step","two_stage_associate","fuse_appearance","cmc_warp"],av:["kf_predict","kf_update","mahalanobis_cost","associate","lifecycle_step","two_stage_associate","nis_check"]};
+  onState(()=>{const act={unix:"source .venv/bin/activate",ps:".venv\\Scripts\\Activate.ps1",cmd:".venv\\Scripts\\activate.bat"}[S.os];const sep=S.os==="unix"?"/":"\\";
+    setTerm($("#setupCmd"),`$ git clone "URL_HTTPS_FORK_CUA_BAN"
+$ cd "TEN_REPO_FORK"
+$ python -m venv .venv
+$ ${act}
+$ python -m pip install -r requirements.txt
+$ cd src${sep}${S.br}
+$ python run_lab.py check --mssv <i class="ms">${M()}</i>
+$ git var GIT_AUTHOR_IDENT   <span class="d"># báo "unknown" → git config --local user.name / user.email</span>`);
+    let seeds="<span class=\"y\">[nhập MSSV ở thanh bên để xem seed]</span>";
+    if(okM(S.mssv)){const s=seedsFor(S.mssv,S.br);seeds=`<span class="y">${pyList(s.tuning)}</span> · seed eval <span class="y">${pyList(s.eval)}</span>`}
+    $("#checkOut").innerHTML=`<span class="d">$ python run_lab.py check --mssv ${esc(M())}</span>
+Python 3.x · NumPy 2.x · … · nhánh ${S.br}
+Seed tuning ${seeds}
+${TODOS[S.br].map((t,i)=>`  TODO ${i+1} ${t}: <span class="y">chưa làm</span>`).join("\n")}
+Cài đặt OK. TODO 'chưa làm' là bình thường lúc mới bắt đầu: viết từng TODO rồi chạy test của nó.`;
+    $("#repoEx").textContent=`K5-${S.lvl}-Track4-DAY23-HoVaTen-${M()}-${S.br.toUpperCase()}`})})();
+
+/* ================= rhythm ================= */
+(function(){const svg=$("#rhythmSvg");arrowDefs(svg,"rhA","fi");
+  const box=(x,y,w,hh,t,s,c)=>{const g=el("g",{},svg);el("rect",{x,y,width:w,height:hh,rx:10,style:`fill:var(--${c}t,var(--tint));stroke:var(--${c})`,"stroke-width":2},g);
+    el("text",{x:x+w/2,y:y+(s?27:hh/2+6),"text-anchor":"middle","font-size":17,"font-weight":700,style:`fill:var(--${c})`},g,t);if(s)el("text",{x:x+w/2,y:y+50,"text-anchor":"middle","font-size":15,class:"lab"},g,s);return g};
+  const arr=(x1,y1,x2,y2)=>el("line",{x1,y1,x2,y2,class:"si","stroke-width":2,"marker-end":"url(#mk-rhA)"},svg);
+  el("text",{x:10,y:24,"font-size":15,"font-weight":700,class:"lab",style:"letter-spacing:.08em"},svg,"MỖI THÍ NGHIỆM A, B, C, D");
+  box(4,38,172,66,"1 · predict X","≥ 40 ký tự, có cơ chế","s3");arr(178,71,194,71);
+  box(196,38,178,66,"2 · chạy X","chọn trên tuning","x");arr(376,71,390,71);
+  box(392,38,164,66,"3 · báo cáo","so với dự đoán đầu","s5");
+  el("path",{d:"M468 106 C 468 150, 90 150, 90 110",fill:"none",class:"si","stroke-width":1.6,"stroke-dasharray":"5 5","marker-end":"url(#mk-rhA)"},svg);
+  el("text",{x:280,y:160,"text-anchor":"middle","font-size":15,class:"lab"},svg,"dự đoán đầu được giữ; lần sau chỉ vào _history");
+  el("text",{x:10,y:204,"font-size":15,"font-weight":700,class:"lab",style:"letter-spacing:.08em"},svg,"8 SEED SINH TỪ MSSV CỦA BẠN");
+  box(10,218,120,56,"MSSV",null,"s0");arr(132,236,176,226);arr(132,256,176,300);
+  box(178,206,180,52,"4 seed tuning",null,"x");box(178,280,180,52,"4 seed eval",null,"s5");
+  el("text",{x:370,y:225,"font-size":15,class:"lab"},svg,"chọn cấu hình, D thử tuỳ ý,");
+  el("text",{x:370,y:245,"font-size":15,class:"lab"},svg,"view, diagnose");
+  el("text",{x:370,y:301,"font-size":15,class:"lab"},svg,"chỉ để báo cáo;");
+  el("text",{x:370,y:321,"font-size":15,class:"lab"},svg,"D --final chạy đúng một lần");
+  el("text",{x:10,y:372,"font-size":15,class:"lab"},svg,"Mọi lần chạy ghi vào results/runs.csv; verify --rerun chạy lại và so từng số.");
+  const Q=[["Chạy A trước, thấy số rồi mới ghi predict A.",false,"runs.csv ghi thứ tự: verify báo FAIL và áp trần 60."],
+    ["Ghi predict A lần hai: bản mới thay bản cũ.",false,"Runner giữ dự đoán đầu; bản sau chỉ vào predictions._history. Báo cáo đối chiếu với bản đầu, kể cả khi đoán sai."],
+    ["Thử D trên tuning 6 lần, chọn một nhãn, rồi D --final một lần.",true,"Đúng quy trình: tuning tuỳ ý, eval đúng một lần."],
+    ["Chọn nhãn D nào để --final dựa vào số eval.",false,"Eval chỉ chạy với --final, một lần. Chọn trên eval là trần 60."],
+    ["Thêm tệp configs/my.json cho thí nghiệm D.",true,"Được phép: tệp JSON mới trong configs/."],
+    ["Sửa tracker.py để in thêm log gỡ lỗi.",false,"tracker.py là tệp given, có trong LOCKED.sha256 → FAIL. In log trong solution.py, giữa các mốc TODO."],
+    ["Sửa bug trong solution.py rồi chạy lại B.",true,"Được; runner đánh số lần chạy. Nhưng A, C đã chạy với code cũ: chạy lại để verify --rerun khớp."],
+    ["Xoá dòng chạy lỗi trong results/runs.csv cho gọn.",false,"Không sửa tay, không xoá lượt lỗi: runs.csv là dấu vết."]];
+  const host=$("#quiz");Q.forEach(([t,ans,why])=>{const c=h(`<div class="q"><span>${t}</span><div class="a"><button type="button" data-v="1">Đúng luật</button><button type="button" data-v="0">Sai luật</button></div><span class="why"></span></div>`);
+    $$("button",c).forEach(b=>b.onclick=()=>{const ok=(b.dataset.v==="1")===ans;c.classList.remove("right","wrong");c.classList.add(ok?"right":"wrong");$(".why",c).innerHTML=(ok?"✓ ":"✗ ")+(ans?"<b>Đúng luật.</b> ":"<b>Sai luật.</b> ")+why});host.appendChild(c)})})();
+
+/* ================= loop ================= */
+(function(){const svg=$("#loopFig");arrowDefs(svg,"lpA","fi");
+  const ST={robot:[
+    {t:"Detector",s:"box · điểm · ngoại hình",g:true,c:"z",d:"Cho sẵn. Mỗi khung: box <code>[x1, y1, x2, y2]</code>, điểm tin cậy, vector ngoại hình 16 chiều.",go:null},
+    {t:"Predict",s:"kf_predict",n:"TODO 1",c:"x",d:"Mọi track đoán box khung này. <b class='qp'>P</b> lớn lên. σa = q·h (tâm) và q·h/4 (kích thước).",go:"todo12"},
+    {t:"Bù camera",s:"cmc_warp",n:"TODO 8",c:"k",d:"Robot quay → dời tâm box dự đoán theo homography từ yaw odometry. Chỉ bật ở bậc B có CMC.",go:"cmc"},
+    {t:"Cost + gate",s:"iou_cost · fuse_app…",n:"TODO 3 · 7",c:"cst",d:"1 − IoU, cặp IoU &lt; min_iou bị loại. Bật ngoại hình: trộn theo luật BoT-SORT (chỉ với detection điểm cao).",go:"gate"},
+    {t:"Gán 2 tầng",s:"two_stage · associate",n:"TODO 6 · 4",c:"cst",d:"Tầng 1: track confirmed × detection điểm cao. Tầng 2: track còn lại × detection điểm thấp, gate chặt. Track tentative chỉ ghép với detection điểm cao còn lại.",go:"byte"},
+    {t:"Update",s:"kf_update · ema_update",n:"TODO 2 · 7b",c:"x",d:"Trộn dự đoán với phép đo, ghi NIS. Ngoại hình chỉ cập nhật từ detection điểm cao.",go:"todo12"},
+    {t:"Vòng đời",s:"lifecycle_step",n:"TODO 5",c:"g",d:"tentative → confirmed sau n_init lần ghép; confirmed bị xoá khi không ghép quá max_age khung.",go:"life"},
+    {t:"Track mới",s:"điểm ≥ new_thresh",g:true,c:"z",d:"Detection điểm cao chưa ghép, điểm ≥ new_thresh → track tentative mới. Detection thấp không bao giờ mở track.",go:"byte"}],
+   av:[
+    {t:"LiDAR",s:"tâm vật · hệ world",g:true,c:"z",d:"Cho sẵn. Runner đổi phép đo sang hệ world bằng pose của xe. R danh định tăng theo khoảng cách.",go:null},
+    {t:"Predict",s:"kf_predict",n:"TODO 1",c:"x",d:"Mọi track đoán vị trí bước này (10 Hz). <b class='qp'>P</b> lớn lên theo σa.",go:"todo12"},
+    {t:"Cost + gate",s:"mahalanobis_cost",n:"TODO 3",c:"cst",d:"d² = yᵀS⁻¹y với S = HPHᵀ + R (R = r_scale² × R danh định); d² &gt; 9.21 bị loại.",go:"gate"},
+    {t:"Gán 2 tầng",s:"two_stage · associate",n:"TODO 6 · 4",c:"cst",d:"Tầng 1: điểm cao, gate 9.21. Tầng 2: điểm thấp, gate 5.99. Track tentative chỉ ghép với phép đo điểm cao còn lại.",go:"byte"},
+    {t:"Update",s:"kf_update → NIS",n:"TODO 2",c:"x",d:"Trộn dự đoán với phép đo; ghi NIS của mỗi lần update.",go:"todo12"},
+    {t:"Vòng đời",s:"lifecycle_step",n:"TODO 5",c:"g",d:"tentative → confirmed sau n_init; confirmed bị xoá khi không ghép quá max_age bước.",go:"life"},
+    {t:"Track mới",s:"điểm ≥ new_thresh",g:true,c:"z",d:"Phép đo điểm cao chưa ghép, điểm ≥ new_thresh → track tentative mới.",go:"byte"},
+    {t:"Cuối lượt",s:"nis_check",n:"TODO 7",c:"k",d:"Tóm tắt mọi NIS: bộ lọc tự tin quá, vừa, hay thận trọng quá.",go:"todo7"}]};
+  let sel=1;
+  function draw(){svg.innerHTML="";arrowDefs(svg,"lpA","fi");const L=ST[S.br];
+    const pos=[[20,40],[240,40],[460,40],[680,40],[680,250],[460,250],[240,250],[20,250]];
+    for(let i=0;i<L.length-1;i++){const[a,b]=[pos[i],pos[i+1]];let ln;
+      if(a[1]!==b[1])ln=[a[0]+100,a[1]+122,b[0]+100,b[1]-4];else if(a[0]<b[0])ln=[a[0]+202,a[1]+60,b[0]-4,b[1]+60];else ln=[a[0]-2,a[1]+60,b[0]+204,b[1]+60];
+      el("line",{x1:ln[0],y1:ln[1],x2:ln[2],y2:ln[3],class:"si","stroke-width":2.2,"marker-end":"url(#mk-lpA)"},svg)}
+    el("path",{d:"M120 250 C 120 190, 340 220, 340 166",fill:"none",class:"si","stroke-width":1.8,"stroke-dasharray":"6 6","marker-end":"url(#mk-lpA)"},svg);
+    el("text",{x:150,y:214,"font-size":15,class:"lab"},svg,"↻ khung sau");
+    L.forEach((s,i)=>{const[x,y]=pos[i];const g=el("g",{class:"st"+(i===sel?" on":"")},svg);
+      el("rect",{class:"bx",x,y,width:200,height:120,rx:14,style:s.g?"fill:var(--tint);stroke:var(--line)":`fill:var(--${s.c==="cst"?"cstt":s.c+"t"});stroke:var(--${s.c})`,"stroke-width":2,"stroke-dasharray":s.g?"6 5":null},g);
+      el("text",{x:x+100,y:y+40,"text-anchor":"middle","font-size":20,"font-weight":800,style:`fill:var(--${s.g?"ink2":s.c})`},g,s.t);
+      el("text",{x:x+100,y:y+66,"text-anchor":"middle","font-size":15.5,class:"lab"},g,s.s);
+      if(s.n){el("rect",{x:x+56,y:y+80,width:88,height:26,rx:13,style:`fill:var(--${s.c})`},g);el("text",{x:x+100,y:y+98,"text-anchor":"middle","font-size":15.5,"font-weight":800,style:"fill:var(--board)"},g,s.n)}
+      else el("text",{x:x+100,y:y+98,"text-anchor":"middle","font-size":15.5,class:"lab"},g,"cho sẵn");
+      g.onclick=()=>{sel=i;draw()}});
+    const s=L[sel];$("#loopInfo").innerHTML=`<span class="lbl" style="color:var(--${s.c})">${s.n||"cho sẵn"} · ${esc(s.t)}</span><p><code>${esc(s.s)}</code></p><p>${s.d}</p>${s.go?`<p><a href="#${s.go}" data-go="${s.go}">Mở trang của bước này →</a></p>`:""}<p class="small muted" style="margin-top:.6em">Đầu ra mỗi khung: track <b>confirmed</b> có <code>time_since_update ≤ output_coast</code> (mặc định 0: chỉ track vừa được ghép).</p>`}
+  onState(draw)})();
+
+/* ================= kf1d ================= */
+(function(){const top=$("#k1Top"),bot=$("#k1Bot");const r=rng(23);const NOISE=[0];for(let i=1;i<200;i++)NOISE.push(gauss(r));
+  let steps=0,phase="pred",timer=null;
+  const Q=()=>+$("#k1Q").value,R=()=>+$("#k1R").value;
+  function sim(){const hist=[];let x=10,P=4;
+    for(let k=0;k<=steps;k++){if(k>0){x=x+1;P=P+Q()}const truth=11.5+k,z=k===0?12:truth+NOISE[k];const pr={k,truth,z,xm:x,Pm:P};
+      if(k<steps||phase==="post"){const Sv=P+R(),K=P/Sv;pr.y=z-x;pr.S=Sv;pr.K=K;x=x+K*(z-x);P=(1-K)*P;pr.xp=x;pr.Pp=P}hist.push(pr)}return hist}
+  const pdf=(x,m,v)=>Math.exp(-(x-m)*(x-m)/(2*v))/Math.sqrt(2*Math.PI*v);
+  function draw(){const H=sim(),c=H[H.length-1];
+    top.innerHTML="";arrowDefs(top,"k1A","fy");const W=760,HH=250,L=20,Rr=20,B=48;const lo=c.xm-7,hi=c.xm+7;const X=v=>L+(W-L-Rr)*(v-lo)/(hi-lo);
+    const curves=[[c.xm,c.Pm,"x","p"],[c.z,R(),"z","z"]];if(c.xp!=null)curves.push([c.xp,c.Pp,"x","x"]);
+    let mx=0;curves.forEach(([m,v])=>mx=Math.max(mx,pdf(m,m,v)));const Y=p=>HH-B-(HH-B-16)*p/mx;
+    el("line",{x1:L,x2:W-Rr,y1:HH-B,y2:HH-B,class:"ax","stroke-width":1.5},top);
+    for(let t=Math.ceil(lo);t<=hi;t++){el("line",{x1:X(t),x2:X(t),y1:HH-B,y2:HH-B+5,class:"ax"},top);if(t%2===0)el("text",{x:X(t),y:HH-B+22,"text-anchor":"middle","font-size":15,class:"lab"},top,String(t))}
+    curves.forEach(([m,v,kind,fill],i)=>{const pts=[];for(let s=0;s<=160;s++){const xv=lo+(hi-lo)*s/160;pts.push(X(xv).toFixed(1)+","+Y(pdf(xv,m,v)).toFixed(1))}
+      const d="M"+X(lo)+","+(HH-B)+" L "+pts.join(" L ")+" L "+X(hi)+","+(HH-B);
+      if(i===0)el("path",{d,class:"fp",style:"opacity:.18"},top);if(i===2)el("path",{d,class:"fx",style:"opacity:.12"},top);
+      el("polyline",{points:pts.join(" "),fill:"none",class:i===0?"sx":i===1?"sz":"sx","stroke-width":i===2?3.4:2.4,"stroke-dasharray":i===0?"7 5":null},top)});
+    el("line",{x1:X(c.truth),x2:X(c.truth),y1:16,y2:HH-B,class:"sg","stroke-width":2,"stroke-dasharray":"2 4"},top);
+    el("text",{x:X(c.truth)+5,y:HH-B-8,"font-size":15,class:"fg"},top,"sự thật");
+    el("text",{x:X(c.xm),y:Y(pdf(c.xm,c.xm,c.Pm))-8,"text-anchor":"middle","font-size":15,"font-weight":700,class:"fx"},top,"dự đoán x⁻");
+    el("text",{x:X(c.z),y:Y(pdf(c.z,c.z,R()))-8,"text-anchor":"middle","font-size":15,"font-weight":700,class:"fz"},top,"phép đo z");
+    if(c.xp!=null){const yy=HH-B+34;el("line",{x1:X(c.xm),x2:X(c.z),y1:yy,y2:yy,class:"sy","stroke-width":2.5,"marker-end":"url(#mk-k1A)"},top);
+      el("line",{x1:X(c.xm),x2:X(c.xp),y1:yy,y2:yy,class:"sk","stroke-width":7,"stroke-linecap":"round",opacity:.75},top);
+      el("text",{x:X(Math.max(c.z,c.xm))+8,y:yy+5,"font-size":15,class:"fk","font-weight":700},top,`K·y = ${fmt(c.K)} × ${fmt(c.y)}`);
+      el("text",{x:X(c.xp),y:Y(pdf(c.xp,c.xp,c.Pp))-8,"text-anchor":"middle","font-size":15,"font-weight":800,class:"fx"},top,"kết quả x⁺")}
+    // timeline
+    bot.innerHTML="";const k0=Math.max(0,H.length-12),win=H.slice(k0);const vals=[];win.forEach(p=>{vals.push(p.truth,p.z,p.xm);if(p.xp!=null)vals.push(p.xp)});
+    const ylo=Math.min(...vals)-2.5,yhi=Math.max(...vals)+2.5;const XB=k=>50+(W-70)*(k-k0)/11,YB=v=>200-180*(v-ylo)/(yhi-ylo);
+    el("line",{x1:50,x2:W-20,y1:200,y2:200,class:"ax"},bot);el("text",{x:4,y:18,"font-size":15,class:"lab"},bot,"vị trí");el("text",{x:W-20,y:218,"text-anchor":"end","font-size":15,class:"lab"},bot,"bước");
+    const band=[];const up=[],dn=[];win.forEach(p=>{const m=p.xp??p.xm,v=p.xp!=null?p.Pp:p.Pm;up.push([XB(p.k),YB(m+2*Math.sqrt(v))]);dn.push([XB(p.k),YB(m-2*Math.sqrt(v))])});
+    el("polygon",{points:up.concat(dn.reverse()).map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" "),class:"fp",style:"opacity:.22"},bot);
+    el("polyline",{points:win.map(p=>XB(p.k).toFixed(1)+","+YB(p.truth).toFixed(1)).join(" "),fill:"none",class:"sg","stroke-width":2,"stroke-dasharray":"4 4"},bot);
+    el("polyline",{points:win.map(p=>XB(p.k).toFixed(1)+","+YB(p.xp??p.xm).toFixed(1)).join(" "),fill:"none",class:"sx","stroke-width":3},bot);
+    win.forEach(p=>{if(p.xp!=null||p===c)el("circle",{cx:XB(p.k),cy:YB(p.z),r:4.5,class:"fz"},bot);el("text",{x:XB(p.k),y:217,"text-anchor":"middle","font-size":15.5,class:"lab"},bot,(p.k-k0)%2===0?String(p.k):"")});
+    // stats
+    const row=(k,v,cl)=>`<dt>${k}</dt><dd class="${cl||""}">${v}</dd>`;
+    $("#k1Stats").innerHTML=row("x⁻ dự đoán",fmt(c.xm),"qx")+row("P⁻",fmt(c.Pm),"qp")+row("z phép đo",fmt(c.z),"qz")+
+      (c.xp!=null?row("y = z − x⁻",fmt(c.y),"qy")+row("S = P⁻ + R",fmt(c.S))+row("K = P⁻ / S",fmt(c.K),"qk")+row("x⁺ = x⁻ + K·y",fmt(c.xp),"qx")+row("P⁺ = (1 − K)·P⁻",fmt(c.Pp),"qp"):row("K","bấm ② Update",""));
+    const say=$("#k1Say");
+    if(c.xp==null)say.innerHTML=`<b class="k">Bước ${c.k} · trước update</b><span class="small">${c.k===0?"Dự đoán 10, phương sai 4; phép đo 12, R = "+fmt(R())+". Đoán trước: kết quả gần bên nào?":"Predict vừa dời ước lượng +1 và cộng Q vào P: dải vàng rộng ra."}</span>`;
+    else say.innerHTML=`<b class="k">K = ${fmt(c.K)}</b><span class="small">${c.K>0.5?`Tin phép đo ${Math.round(c.K*100)} % vì P⁻ (${fmt(c.Pm)}) lớn hơn R (${fmt(R())}).`:`Tin dự đoán hơn: P⁻ (${fmt(c.Pm)}) nhỏ hơn R (${fmt(R())}), chỉ đi ${Math.round(c.K*100)} % quãng y.`} P⁺ = ${fmt(c.Pp)} nhỏ hơn cả P⁻ lẫn R: hai nguồn độc lập cộng thêm thông tin.</span>`;
+    $("#k1Pred").disabled=phase!=="post";$("#k1Upd").disabled=phase!=="pred"}
+  $("#k1Upd").onclick=()=>{phase="post";draw()};$("#k1Pred").onclick=()=>{steps++;phase="pred";draw()};
+  $("#k1Reset").onclick=()=>{steps=0;phase="pred";stop();draw()};
+  function stop(){clearInterval(timer);timer=null;$("#k1Auto").textContent="▶ Tự chạy"}
+  $("#k1Auto").onclick=()=>{if(timer)return stop();$("#k1Auto").textContent="❚❚ Dừng";timer=setInterval(()=>{if(steps>60)return stop();if(phase==="pred")phase="post";else{steps++;phase="pred"}draw()},650)};
+  bindRange("k1Q",draw,v=>v.toFixed(2));bindRange("k1R",draw,v=>v.toFixed(1));$("#k1QO").textContent=Q().toFixed(2);$("#k1RO").textContent=R().toFixed(1);draw()})();
+
+/* ================= todo12 test table ================= */
+(function(){const T={robot:[["todo1_cv_1d_matches_hand_calc","1-D, so với tính tay"],["todo1_box_state_shape_and_no_mutation","8 chiều, shape đúng, không sửa đầu vào"],["todo1_full_covariance_per_axis_noise","σa khác nhau mỗi trục"],["todo2_scalar_example_from_lecture","ví dụ 10 / 12 trên lớp"],["todo2_box_update_reduces_uncertainty…","P giảm, vẫn đối xứng"],["todo2_velocity_learned_through_correlation","đo vị trí mà vận tốc vẫn đổi"]],
+    av:[["todo1_cv_1d_matches_hand_calc","1-D, so với tính tay"],["todo1_tunnel_dead_reckoning","chỉ predict nhiều bước (như đi qua hầm)"],["todo1_no_mutation","không sửa đầu vào"],["todo1_full_covariance_per_axis_noise","σa khác nhau mỗi trục"],["todo2_scalar_example_from_lecture","ví dụ 10 / 12 trên lớp"],["todo2_position_update_default_H","H mặc định chọn vị trí"],["todo2_velocity_learned_through_correlation","đo vị trí mà vận tốc vẫn đổi"]]};
+  onState(()=>{$("#t12tests").innerHTML="<tr><th>test_…</th><th>kiểm gì</th></tr>"+T[S.br].map(([a,b])=>`<tr><td><code style="white-space:normal;font-size:.86em">${a}</code></td><td class="small">${b}</td></tr>`).join("")})})();
+
+/* ================= kf2d ================= */
+(function(){const K=DATA.kf2d;if(!K)return;const svg=$("#k2Fig");let scn="turn",gap=15,timer=null;
+  seg($("#k2Scn"),[["straight","Đi thẳng"],["turn","Rẽ khi bị che"]],scn,k=>{scn=k;setT();draw()});
+  seg($("#k2Gap"),K.gaps.map(g=>[String(g),"che "+g+" bước"]),String(gap),k=>{gap=+k;setT();draw()});
+  const run=()=>K.runs[scn+"|"+gap];const n=()=>run().truth.length;const re=()=>K.pre+gap;
+  function setT(){const t=$("#k2T");t.max=n()-1;if(+t.value>n()-1)t.value=n()-1;$("#k2TO").textContent=t.value}
+  function draw(){const R=run(),si=+$("#k2Sa").value,s=R.s[si],t=+$("#k2T").value,age=+$("#k2Age").value,r=re();
+    svg.innerHTML="";const all=R.truth.concat(R.z.filter(Boolean));let x0=Math.min(...all.map(p=>p[0]))-8,x1=Math.max(...all.map(p=>p[0]))+8,y0=Math.min(...all.map(p=>p[1]))-10,y1=Math.max(...all.map(p=>p[1]))+10;
+    const sc=Math.min(1000/(x1-x0),560/(y1-y0));const ox=(1000-sc*(x1-x0))/2,oy=(560-sc*(y1-y0))/2;const X=v=>ox+(v-x0)*sc,Y=v=>oy+(v-y0)*sc;
+    const occ=R.truth.slice(K.pre,r);const bx0=Math.min(...occ.map(p=>p[0]))-2.5,bx1=Math.max(...occ.map(p=>p[0]))+2.5,by0=Math.min(...occ.map(p=>p[1]))-3,by1=Math.max(...occ.map(p=>p[1]))+3;
+    el("rect",{x:X(bx0),y:Y(by0),width:(bx1-bx0)*sc,height:(by1-by0)*sc,rx:10,class:"ftint",style:"stroke:var(--line)","stroke-width":2},svg);
+    el("text",{x:X((bx0+bx1)/2),y:Y(by1)+24,"text-anchor":"middle","font-size":23,class:"lab"},svg,"vật che: không có phép đo");
+    el("polyline",{points:R.truth.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" "),fill:"none",class:"sg","stroke-width":2,"stroke-dasharray":"5 6",opacity:.8},svg);
+    for(let k=0;k<=t;k++)if(R.z[k])el("circle",{cx:X(R.z[k][0]),cy:Y(R.z[k][1]),r:4.5,class:"fz",opacity:k===t?1:.55},svg);
+    const alive=gap<=age,ok=alive&&s.d2<=K.gate;const coastEnd=K.pre+age;// last frame the old track exists when lost
+    const path=(fr,a,b,cls)=>{const pts=[];for(let k=a;k<=b;k++)if(fr[k])pts.push(X(fr[k][0]).toFixed(1)+","+Y(fr[k][1]).toFixed(1));if(pts.length>1)el("polyline",{points:pts.join(" "),fill:"none",class:cls,"stroke-width":3.2,"stroke-linejoin":"round"},svg)};
+    const oldEnd=ok?t:Math.min(t,alive?Math.max(coastEnd,r-1):coastEnd);
+    path(ok?s.keep:s.coast,0,Math.min(t,K.pre-1),"sx");
+    if(t>=K.pre)path(ok?s.keep:s.coast,K.pre-1,ok?t:Math.min(t,coastEnd),"sx");
+    const cur=[];// ellipses to draw
+    if(ok||t<K.pre){const f=s.keep[t];if(f)cur.push([f,"x"])}else{if(t<=coastEnd){const f=s.coast[t];if(f)cur.push([f,"x"])}}
+    if(!ok&&t>=r){path(s.new,r,t,"sy");const f=s.new[t];if(f)cur.push([f,"y"])}
+    if(t>=r){ellipse(svg,X(s.pred[0]),Y(s.pred[1]),s.S,Math.sqrt(K.gate)*sc,{fill:"none",class:"sc","stroke-width":2.4,"stroke-dasharray":"8 5"});
+      const z=R.z[r];el("line",{x1:X(s.pred[0]),y1:Y(s.pred[1]),x2:X(z[0]),y2:Y(z[1]),class:"sy","stroke-width":2},svg);
+      el("text",{x:X(z[0])+12,y:Y(z[1])-12,"font-size":24,"font-weight":700,class:s.d2<=K.gate?"fc":"fy"},svg,`d² = ${fmt(s.d2,1)}`)}
+    cur.forEach(([f,c])=>{ellipse(svg,X(f[0]),Y(f[1]),[f[4],f[5],f[6]],2*sc,{class:"fp",style:"fill-opacity:.22;stroke:var(--p)","stroke-width":2});
+      el("circle",{cx:X(f[0]),cy:Y(f[1]),r:7,class:c==="x"?"fx":"fy",style:"stroke:var(--board)","stroke-width":2},svg);
+      el("text",{x:X(f[0])+12,y:Y(f[1])+28,"font-size":24,"font-weight":800,class:c==="x"?"fx":"fy"},svg,c==="x"?"#1":"#2")});
+    if(!ok&&t>coastEnd&&t>=K.pre){const f=s.coast[coastEnd];if(f){el("text",{x:X(f[0]),y:Y(f[1])+6,"text-anchor":"middle","font-size":32,"font-weight":800,class:"fy"},svg,"✕")}}
+    // status
+    const tsu=t<K.pre?0:t<r?t-K.pre+1:(ok?0:Math.min(t-K.pre+1,age+1));
+    const st=t<K.pre?"đang được ghép mỗi bước":t<r?(t-K.pre+1>age?"đã bị xoá (time_since_update > max_age)":"chỉ predict, ellipse phình ra"):ok?"ghép lại được: giữ ID #1":"ID mới #2";
+    let why="";if(t>=r){if(!alive)why=`Quãng che ${gap} bước dài hơn max_age ${age}: track #1 đã bị xoá trước khi vật hiện lại.`;else if(s.d2>K.gate)why=`Track còn sống, nhưng phép đo rơi ngoài gate (d² ${fmt(s.d2,1)} &gt; 9.21): ellipse quá hẹp so với chỗ vật thật đi tới. Track cũ coast tiếp tới khi quá max_age.`;else why=`Track còn sống và phép đo nằm trong gate (d² ${fmt(s.d2,1)} ≤ 9.21).`}
+    $("#k2Out").innerHTML=`<dl class="kv"><dt>bước</dt><dd>${t} / ${n()-1}</dd><dt>time_since_update</dt><dd class="${tsu>age?"qy":""}">${tsu} (max_age ${age})</dd><dt>σa</dt><dd class="qp">${K.sigmas[si]}</dd><dt>trạng thái</dt><dd>${st}</dd></dl>${why?`<p class="small" style="margin:.5em 0 0">${why}</p>`:`<p class="small muted" style="margin:.5em 0 0">Bấm "Tới lúc hiện lại" hoặc kéo thanh bước.</p>`}${t>=r&&!ok?`<p class="small" style="margin:.3em 0 0"><b class="qy">Một lần đổi ID</b> nếu vật này đang được chấm.</p>`:""}`}
+  function stop(){clearInterval(timer);timer=null;$("#k2Play").textContent="▶ Chạy"}
+  $("#k2Play").onclick=()=>{if(timer)return stop();const t=$("#k2T");if(+t.value>=n()-1)t.value=0;$("#k2Play").textContent="❚❚ Dừng";timer=setInterval(()=>{if(+t.value>=n()-1)return stop();t.value=+t.value+1;$("#k2TO").textContent=t.value;draw()},120)};
+  $("#k2End").onclick=()=>{stop();$("#k2T").value=re();$("#k2TO").textContent=re();draw()};
+  bindRange("k2Sa",draw,v=>K.sigmas[v]);bindRange("k2Age",draw);bindRange("k2T",draw);
+  $("#k2SaO").textContent=K.sigmas[2];$("#k2AgeO").textContent=$("#k2Age").value;setT();$("#k2T").value=0;$("#k2TO").textContent="0";draw()})();
+
+/* ================= gate ================= */
+(function(){const svg=$("#gateFig");let det={x:2.2,y:-1.2},box={x:352,y:262},showB="ab";
+  seg($("#gTrack"),[["ab","Track A + track B"],["a","Chỉ track A"]],showB,k=>{showB=k;draw()});
+  const SB=[0.55,0,0.55];
+  function Smat(){const l=+$("#gSl").value,w=+$("#gSw").value,th=+$("#gRot").value*Math.PI/180;const c=Math.cos(th),s=Math.sin(th);
+    return[c*c*l*l+s*s*w*w,c*s*(l*l-w*w),s*s*l*l+c*c*w*w]}
+  const d2=(S,dx,dy)=>{const[a,b,c]=S;const det_=a*c-b*b;return(c*dx*dx-2*b*dx*dy+a*dy*dy)/det_};
+  function drawAV(){svg.innerHTML="";const W=760,H=470,cx=W/2-60,cy=H/2,sc=48;const X=v=>cx+v*sc,Y=v=>cy-v*sc;
+    for(let gx=-7;gx<=10;gx++)el("line",{x1:X(gx),x2:X(gx),y1:0,y2:H,class:"gl"},svg);for(let gy=-5;gy<=5;gy++)el("line",{x1:0,x2:W,y1:Y(gy),y2:Y(gy),class:"gl"},svg);
+    el("text",{x:8,y:H-10,"font-size":15,class:"lab"},svg,"lưới 1 m");
+    const SA=Smat();const svgS=S=>[S[0],-S[1],S[2]];
+    el("circle",{cx:X(0),cy:Y(0),r:2*sc,fill:"none",class:"si","stroke-width":2,"stroke-dasharray":"3 6"},svg);
+    el("text",{x:X(0)+2*sc*0.72,y:Y(0)-2*sc*0.72-6,"font-size":15,class:"lab"},svg,"Euclid 2 m");
+    ellipse(svg,X(0),Y(0),svgS(SA),Math.sqrt(9.21)*sc,{class:"fc",style:"fill-opacity:.07;stroke:var(--cst)","stroke-width":2.5});
+    ellipse(svg,X(0),Y(0),svgS(SA),Math.sqrt(5.99)*sc,{fill:"none",class:"sc","stroke-width":2,"stroke-dasharray":"8 6"});
+    ellipse(svg,X(0),Y(0),svgS(SA),sc,{class:"fp",style:"fill-opacity:.25;stroke:var(--p)","stroke-width":1.5});
+    if(showB==="ab"){ellipse(svg,X(0),Y(0),SB,Math.sqrt(9.21)*sc,{fill:"none",class:"sk","stroke-width":2.2});el("text",{x:X(0)+Math.sqrt(9.21*SB[0])*sc+6,y:Y(0)+5,"font-size":15,"font-weight":700,class:"fk"},svg,"gate B")}
+    el("circle",{cx:X(0),cy:Y(0),r:8,class:"fx"},svg);el("text",{x:X(0)-14,y:Y(0)-12,"text-anchor":"end","font-size":16,"font-weight":800,class:"fx"},svg,"A, B dự đoán");
+    el("line",{x1:X(0),y1:Y(0),x2:X(det.x),y2:Y(det.y),class:"sy","stroke-width":2.4},svg);
+    const g=el("g",{},svg);el("circle",{cx:X(det.x),cy:Y(det.y),r:22,class:"fz",style:"fill-opacity:.15"},g);el("circle",{cx:X(det.x),cy:Y(det.y),r:10,class:"fz",style:"stroke:var(--board)","stroke-width":3},g);
+    el("text",{x:X(det.x)+16,y:Y(det.y)-14,"font-size":16,"font-weight":700,class:"fz"},g,"z (kéo)");
+    dragify(svg,g,p=>{det={x:clamp((p.x-cx)/sc,-6.5,9),y:clamp((cy-p.y)/sc,-4.6,4.6)};draw()});
+    const dist=Math.hypot(det.x,det.y),dA=d2(SA,det.x,det.y),dB=d2(SB,det.x,det.y);
+    const v=(x,g)=>x<=g?`<span class="verdict ok">qua</span>`:`<span class="verdict bad">loại</span>`;
+    $("#gateOut").innerHTML=`<table class="mini"><tr><th></th><th>d (m)</th><th>cost d²</th><th>9.21</th><th>5.99</th><th>Euclid 2 m</th></tr>
+      <tr><td><b class="qp">A</b> (S theo thanh trượt)</td><td class="n">${fmt(dist)}</td><td class="n"><b>${fmt(dA,1)}</b></td><td>${v(dA,9.21)}</td><td>${v(dA,5.99)}</td><td>${v(dist,2)}</td></tr>
+      ${showB==="ab"?`<tr><td><b class="qk">B</b> (σ 0.74 mọi hướng)</td><td class="n">${fmt(dist)}</td><td class="n"><b>${fmt(dB,1)}</b></td><td>${v(dB,9.21)}</td><td>${v(dB,5.99)}</td><td>${v(dist,2)}</td></tr>`:""}</table>
+      <p class="small muted" style="margin:.4em 0 0">Cùng một d (mét), nhưng d² chia cho độ bất định theo đúng hướng đó. Gate 9.21: phép đo đúng rơi ngoài chỉ 1 % số lần, <i>nếu</i> bộ lọc trung thực.</p>`}
+  function drawRB(){svg.innerHTML="";const W=760,H=470;el("rect",{x:0,y:0,width:W,height:H,class:"ftint",opacity:.5},svg);
+    el("text",{x:10,y:H-12,"font-size":15,class:"lab"},svg,"một góc ảnh camera (pixel)");
+    const T={x:300,y:235,w:110,h:260};const sc=+$("#gSc").value;const D={x:box.x,y:box.y,w:110*sc,h:260*sc};
+    const r=(b)=>[b.x-b.w/2,b.y-b.h/2,b.x+b.w/2,b.y+b.h/2];const a=r(T),b=r(D);
+    const ix0=Math.max(a[0],b[0]),iy0=Math.max(a[1],b[1]),ix1=Math.min(a[2],b[2]),iy1=Math.min(a[3],b[3]);const iw=Math.max(0,ix1-ix0),ih=Math.max(0,iy1-iy0);
+    const inter=iw*ih,uni=T.w*T.h+D.w*D.h-inter,iou=inter/uni;
+    if(inter>0)el("rect",{x:ix0,y:iy0,width:iw,height:ih,class:"fc",opacity:.35},svg);
+    el("rect",{x:a[0],y:a[1],width:T.w,height:T.h,fill:"none",class:"sx","stroke-width":3.5,"stroke-dasharray":"10 6"},svg);
+    el("text",{x:a[0],y:a[1]-8,"font-size":16,"font-weight":800,class:"fx"},svg,"track dự đoán");
+    const g=el("g",{},svg);el("rect",{x:b[0],y:b[1],width:D.w,height:D.h,class:"fz",style:"fill-opacity:.12;stroke:var(--z)","stroke-width":3.5},g);
+    el("text",{x:b[0]+6,y:b[3]-10,"font-size":16,"font-weight":800,class:"fz"},g,"detection (kéo)");
+    dragify(svg,g,p=>{box={x:clamp(p.x,60,W-60),y:clamp(p.y,80,H-80)};draw()});
+    const mi=+$("#gMin").value,cost=1-iou;
+    $("#gateOut").innerHTML=`<dl class="kv"><dt>giao / hợp</dt><dd>${Math.round(inter)} / ${Math.round(uni)} px²</dd><dt>IoU</dt><dd class="qc">${fmt(iou,3)}</dd><dt>cost = 1 − IoU</dt><dd>${iou>=mi?fmt(cost,3):"INF_COST"}</dd>
+      <dt>tầng 1 (IoU ≥ ${fmt(mi)})</dt><dd>${iou>=mi?'<span class="verdict ok">qua gate</span>':'<span class="verdict bad">bị loại</span>'}</dd><dt>tầng 2 (IoU ≥ 0.5)</dt><dd>${iou>=0.5?'<span class="verdict ok">đủ khớp cho detection điểm thấp</span>':'<span class="verdict bad">không đủ</span>'}</dd></dl>
+      <p class="small muted" style="margin:.4em 0 0">IoU không biết track nào bất định hơn: box xa nhau một chút là IoU về 0, dù người vừa chạy nhanh hay robot vừa quay.</p>`}
+  function draw(){S.br==="av"?drawAV():drawRB()}
+  ["gSl","gSw"].forEach(id=>bindRange(id,draw,v=>v.toFixed(2)+" m"));bindRange("gRot",draw,v=>v+"°");bindRange("gMin",draw,v=>v.toFixed(2));bindRange("gSc",draw,v=>"×"+v.toFixed(2));
+  ["gSl","gSw","gRot","gMin","gSc"].forEach(id=>$("#"+id).dispatchEvent(new Event("input")));onState(draw)})();
+
+/* ================= assign ================= */
+(function(){const PRE=[["[[1, 2], [2, 100]]",[[1,2],[2,100]],1000],["docstring: gate trước vs lọc sau",[[0.49,0.51],[0,0.49]],0.5],["đám đông 3 × 3",[[0.2,0.3,0.95],[0.25,0.6,0.9],[0.9,0.35,0.4]],0.5],["2 track, 3 detection",[[0.3,0.1,0.8],[0.15,0.7,0.2]],0.6],["gate thưa: mỗi hàng 1 ứng viên",[[0.2,9,9],[9,0.4,9],[9,9,0.3]],0.5]];
+  let C=PRE[3][1].map(r=>r.slice()),maxc=PRE[3][2],gstep=-1;const host=$("#asMx");
+  const pc=$("#asPre");PRE.forEach(([t,m,mc],i)=>{const b=h(`<button class="chip" type="button">${t}</button>`);b.onclick=()=>{C=m.map(r=>r.slice());maxc=mc;gstep=-1;$$(".chip",pc).forEach(x=>x.classList.remove("on"));b.classList.add("on");build()};pc.appendChild(b);if(i===3)b.classList.add("on")});
+  seg($("#asSize"),[["2x2","2 × 2"],["2x3","2 × 3"],["3x3","3 × 3"],["4x4","4 × 4"]],"2x2",k=>{const[r,c]=k.split("x").map(Number);const R=rng(r*7+c);C=Array.from({length:r},()=>Array.from({length:c},()=>+(R()*0.9+0.05).toFixed(2)));maxc=0.6;gstep=-1;$$(".chip",pc).forEach(x=>x.classList.remove("on"));build()});
+  $("#asRand").onclick=()=>{const R=rng(Date.now()%100000);C=C.map(r=>r.map(()=>+(R()*0.9+0.05).toFixed(2)));gstep=-1;build()};
+  const mx=$("#asMax");
+  mx.addEventListener("input",()=>{const v=parseFloat(mx.value);if(Number.isFinite(v)){maxc=v;gstep=-1;solve()}});
+  function best(allow,cost){const R=cost.length,Cn=cost[0].length;let bc=-1,bs=Infinity,bm=[];const used=new Array(Cn).fill(false);const cur=[];
+    (function rec(i,cnt,sum){if(i===R){if(cnt>bc||(cnt===bc&&sum<bs-1e-12)){bc=cnt;bs=sum;bm=cur.slice()}return}
+      rec(i+1,cnt,sum);for(let j=0;j<Cn;j++)if(!used[j]&&allow(i,j)){used[j]=true;cur.push([i,j]);rec(i+1,cnt+1,sum+cost[i][j]);cur.pop();used[j]=false}})(0,0,0);return bm}
+  function greedy(){const R=C.length,Cn=C[0].length,ur=new Set(),uc=new Set(),m=[];
+    while(true){let b=null;for(let i=0;i<R;i++)if(!ur.has(i))for(let j=0;j<Cn;j++)if(!uc.has(j)&&(!b||C[i][j]<C[b[0]][b[1]]))b=[i,j];if(!b||C[b[0]][b[1]]>maxc)break;m.push(b);ur.add(b[0]);uc.add(b[1])}return m}
+  function after(){const k=Math.min(C.length,C[0].length);const all=best(()=>true,C.map(r=>r.map(v=>v)));// full assignment by min raw sum among max-cardinality
+    return all.filter(([i,j])=>C[i][j]<=maxc)}
+  function build(){mx.value=String(maxc);host.style.gridTemplateColumns=`auto repeat(${C[0].length},1fr)`;host.innerHTML="<span></span>"+C[0].map((_,j)=>`<span class="hd">det ${j}</span>`).join("");
+    C.forEach((r,i)=>{host.appendChild(h(`<span class="hd">track ${i}</span>`));r.forEach((v,j)=>{const inp=h(`<input type="text" value="${v}" aria-label="cost ${i},${j}">`);inp.oninput=()=>{const x=parseFloat(inp.value);if(Number.isFinite(x)&&x>=0){C[i][j]=x;gstep=-1;solve()}};host.appendChild(inp)})});solve()}
+  function mini(m,now){const R=C.length,Cn=C[0].length;let s=`<div class="mm" style="grid-template-columns:repeat(${Cn},1fr)">`;
+    for(let i=0;i<R;i++)for(let j=0;j<Cn;j++){const p=m.some(([a,b])=>a===i&&b===j);s+=`<span class="${p?"pick":C[i][j]>maxc?"x":""}${now&&now[0]===i&&now[1]===j?" now":""}">${C[i][j]}</span>`}return s+"</div>"}
+  const tot=m=>m.reduce((s,[i,j])=>s+C[i][j],0);const fmtT=v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):v.toFixed(2);
+  function solve(){$$("input",host).forEach((inp,k)=>{const i=Math.floor(k/C[0].length),j=k%C[0].length;inp.classList.toggle("over",C[i][j]>maxc)});
+    const g=greedy(),hu=best((i,j)=>C[i][j]<=maxc,C),af=after();const gs=gstep<0?g:g.slice(0,gstep);const now=gstep>=0&&gstep<g.length?g[gstep]:null;
+    const card=(t,m,cls,note,nw)=>`<div class="card"><span class="lbl">${t}</span>${mini(m,nw)}<div class="tot">${m.length} cặp · ${fmtT(tot(m))}</div><div class="small muted">${note}</div></div>`;
+    $("#asRes").innerHTML=card("Greedy",gs,"","lấy ô rẻ nhất còn lại, lặp lại",now)+card("Hungarian (gate trước)",hu,"","nhiều cặp nhất, rồi tổng nhỏ nhất")+card("Lọc sau khi giải ✗",af,"","giải trên ma trận thô rồi mới bỏ ô vượt gate");
+    let say=[];if(hu.length>af.length)say.push(`<b>Lọc sau khi giải mất ${hu.length-af.length} cặp hợp lệ</b>: bộ giải chọn một ô vượt gate vì nó làm tổng nhỏ hơn, rồi ô đó bị bỏ, kéo theo cả cặp tốt.`);
+    if(g.length===hu.length&&tot(g)>tot(hu)+1e-9)say.push(`<b>Greedy đắt hơn ${fmtT(tot(g)-tot(hu))}</b>: nó tham ô rẻ nhất trước, rồi bị ép vào ô đắt. Hungarian nhường ô rẻ nhất để cả hai hàng đều rẻ.`);
+    if(g.length<hu.length)say.push(`<b>Greedy ghép ít hơn ${hu.length-g.length} cặp</b>: ô nó lấy trước đã "chiếm" cột mà hàng khác cần.`);
+    if(!say.length)say.push(`Ở ma trận này ba cách cho cùng kết quả. Thường gặp khi sau gate mỗi hàng chỉ còn một ứng viên: thử mẫu "gate thưa".`);
+    $("#asSay").innerHTML=`<span class="lbl">Vì sao khác nhau</span><span class="small">${say.join(" ")}</span>`;
+    $("#asStep").textContent=gstep<0?"Greedy từng bước ▸":gstep>=g.length?"↺ xem lại":"bước "+(gstep+1)+" ▸"}
+  $("#asStep").onclick=()=>{const g=greedy();gstep=gstep<0?0:gstep>=g.length?-1:gstep+1;solve()};build()})();
+
+/* ================= lifecycle stepper ================= */
+(function(){const svg=$("#lifeFig");let tr,hist,lastEdge=null;
+  function reset(){tr={state:"tentative",hits:1,tsu:0};hist=[];lastEdge="born";draw()}
+  function step(m){if(tr.state==="deleted")return;const n=+$("#lfN").value,a=+$("#lfA").value;const prev=tr.state;
+    if(m){tr.hits++;tr.tsu=0;if(tr.state==="tentative"&&tr.hits>=n)tr.state="confirmed"}else{tr.tsu++;if(tr.state==="tentative")tr.state="deleted";else if(tr.tsu>a)tr.state="deleted"}
+    lastEdge=prev+">"+tr.state+(m?":m":":x");hist.push([m,tr.state]);draw()}
+  function draw(){svg.innerHTML="";arrowDefs(svg,"lfA","fi");const N={tentative:[150,190],confirmed:[430,190],deleted:[710,190]};
+    const node=(k,t,c)=>{const[x,y]=N[k],on=tr.state===k;el("circle",{cx:x,cy:y,r:on?72:64,style:`fill:var(--${c}t);stroke:var(--${c})`,"stroke-width":on?5:2},svg);el("text",{x,y:y+6,"text-anchor":"middle","font-size":20,"font-weight":800,style:`fill:var(--${c})`},svg,t)};
+    const edge=(d,lab,lx,ly,hot)=>{el("path",{d,fill:"none",class:hot?"sy":"si","stroke-width":hot?3.5:2,"marker-end":"url(#mk-lfA)"},svg);el("text",{x:lx,y:ly,"text-anchor":"middle","font-size":15,class:hot?"fy":"lab","font-weight":hot?700:400},svg,lab)};
+    const n=+$("#lfN").value,a=+$("#lfA").value,e=lastEdge||"";
+    edge("M222 190 L 352 190",`hits ≥ n_init (${n})`,287,178,e.startsWith("tentative>confirmed"));
+    edge("M190 120 C 300 20, 600 20, 690 118","tentative trượt 1 lần → xoá ngay",440,44,e==="tentative>deleted:x");
+    edge("M502 190 L 632 190",`tuổi > max_age (${a})`,567,178,e==="confirmed>deleted:x");
+    edge("M120 258 C 90 330, 210 330, 180 258","ghép, hits < n_init",150,345,e==="tentative>tentative:m");
+    edge("M400 258 C 370 330, 490 330, 460 258","ghép: tuổi = 0 · trượt: tuổi +1",430,345,e==="confirmed>confirmed:m"||e==="confirmed>confirmed:x");
+    node("tentative","tentative","p");node("confirmed","confirmed","x");node("deleted","deleted","y");
+    el("text",{x:20,y:28,"font-size":15,class:"lab"},svg,"track mới sinh: tentative, hits = 1");
+    $("#lfKv").innerHTML=`<dt>state</dt><dd>${tr.state}</dd><dt>hits</dt><dd>${tr.hits}</dd><dt>time_since_update</dt><dd>${tr.tsu}</dd><dt>được xuất khung này?</dt><dd>${tr.state==="confirmed"&&tr.tsu===0?"có":"không"}</dd>`;
+    $("#lfHist").innerHTML=hist.map(([m,s])=>`<span title="${s}" style="background:var(--${m?"z":"y"})">${m?"✓":"✗"}</span>`).join("")+(tr.state==="deleted"?'<span style="background:var(--ink3)">†</span>':"");
+    $("#lfHit").disabled=$("#lfMiss").disabled=tr.state==="deleted"}
+  $("#lfHit").onclick=()=>step(true);$("#lfMiss").onclick=()=>step(false);$("#lfReset").onclick=reset;
+  bindRange("lfN",draw);bindRange("lfA",draw);$("#lfNO").textContent=$("#lfN").value;$("#lfAO").textContent=$("#lfA").value;reset()})();
+
+/* ================= ByteTrack ================= */
+(function(){const svg=$("#byteFig");let stage=0;
+  const T=[{id:"T1",x:120,y:140},{id:"T2",x:320,y:150},{id:"T3",x:540,y:170},{id:"T4",x:250,y:330}];
+  const D=[{x:130,y:146,s:.92},{x:332,y:157,s:.38},{x:525,y:162,s:.81},{x:670,y:330,s:.74},{x:450,y:340,s:.22},{x:90,y:340,s:.06},{x:558,y:182,s:.3},{x:690,y:110,s:.64}];
+  seg($("#byStage"),[["0","0 · đầu vào"],["1","1 · tầng 1"],["2","2 · tầng 2"],["3","3 · kết quả"]],"0",k=>{stage=+k;draw()});
+  const BW=52,BH=110;
+  function cost(t,d){if(S.br==="av"){const dd=((t.x-d.x)**2+(t.y-d.y)**2)/(20*20);return dd}
+    const a=[t.x-BW/2,t.y-BH/2,t.x+BW/2,t.y+BH/2],b=[d.x-BW/2,d.y-BH/2,d.x+BW/2,d.y+BH/2];const iw=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),ih=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));const i=iw*ih;return 1-i/(2*BW*BH-i)}
+  function assoc(ts,ds,g){let bc=-1,bs=1e18,bm=[];const used=new Set(),cur=[];(function rec(k,cnt,sum){if(k===ts.length){if(cnt>bc||(cnt===bc&&sum<bs)){bc=cnt;bs=sum;bm=cur.slice()}return}rec(k+1,cnt,sum);
+      ds.forEach(d=>{if(used.has(d))return;const c=cost(T[ts[k]],D[d]);if(c<=g){used.add(d);cur.push([ts[k],d]);rec(k+1,cnt+1,sum+c);cur.pop();used.delete(d)}})})(0,0,0);return bm}
+  function solve(){const hi=+$("#byHi").value,lo=+$("#byLo").value;const g1=S.br==="av"?9.21:0.8,g2=S.br==="av"?5.99:0.5,nt=S.br==="av"?0.6:0.7;
+    const H=D.map((d,i)=>i).filter(i=>D[i].s>=hi),L=D.map((d,i)=>i).filter(i=>D[i].s>=lo&&D[i].s<hi),U=D.map((d,i)=>i).filter(i=>D[i].s<lo);
+    const m1=assoc([0,1,2,3],H,g1);const left=[0,1,2,3].filter(t=>!m1.some(m=>m[0]===t));const m2=assoc(left,L,g2);
+    const freeH=H.filter(d=>!m1.some(m=>m[1]===d)),freeL=L.filter(d=>!m2.some(m=>m[1]===d)),lost=left.filter(t=>!m2.some(m=>m[0]===t));
+    return{hi,lo,g1,g2,nt,H,L,U,m1,m2,freeH,freeL,lost,born:freeH.filter(d=>D[d].s>=nt),idle:freeH.filter(d=>D[d].s<nt)}}
+  function draw(){const r=solve();svg.innerHTML="";const av=S.br==="av";
+    if(av)T.forEach(t=>{el("circle",{cx:t.x,cy:t.y,r:Math.sqrt(9.21)*20,fill:"none",class:"sc","stroke-width":1.4,"stroke-dasharray":"5 5",opacity:.7},svg);if(stage>=2)el("circle",{cx:t.x,cy:t.y,r:Math.sqrt(5.99)*20,fill:"none",class:"sk","stroke-width":1.4,opacity:.7},svg)});
+    T.forEach(t=>{if(av)el("circle",{cx:t.x,cy:t.y,r:10,class:"fx"},svg);else el("rect",{x:t.x-BW/2,y:t.y-BH/2,width:BW,height:BH,fill:"none",class:"sx","stroke-width":3,"stroke-dasharray":"8 5"},svg);
+      el("text",{x:t.x-(av?14:BW/2+6),y:t.y-(av?12:BH/2-14),"text-anchor":"end","font-size":16,"font-weight":800,class:"fx"},svg,t.id)});
+    D.forEach((d,i)=>{const used=r.U.includes(i),low=r.L.includes(i);const op=.25+.75*d.s;
+      if(av)el("circle",{cx:d.x,cy:d.y,r:8,class:"fz",style:`fill-opacity:${op}`,stroke:"var(--z)","stroke-width":2,"stroke-dasharray":low?"3 3":null},svg);
+      else el("rect",{x:d.x-BW/2,y:d.y-BH/2,width:BW,height:BH,class:"fz",style:`fill-opacity:${op*.22};stroke:var(--z);stroke-opacity:${op}`,"stroke-width":2.4,"stroke-dasharray":low?"4 4":null},svg);
+      el("text",{x:d.x+(av?12:-BW/2+4),y:d.y+(av?20:BH/2-8),"font-size":15,"font-weight":700,class:"fz",opacity:Math.max(.55,op)},svg,d.s.toFixed(2)+(used?" ⊘":""))});
+    const pair=(m,cls)=>m.forEach(([t,d])=>el("line",{x1:T[t].x,y1:T[t].y,x2:D[d].x,y2:D[d].y,class:cls,"stroke-width":5,"stroke-linecap":"round",opacity:.85},svg));
+    if(stage>=1)pair(r.m1,"sc");if(stage>=2)pair(r.m2,"sk");
+    if(stage>=3){r.freeL.forEach(d=>el("text",{x:D[d].x,y:D[d].y+7,"text-anchor":"middle","font-size":26,"font-weight":800,class:"fy"},svg,"✕"));
+      r.born.forEach(d=>el("text",{x:D[d].x,y:D[d].y-(av?16:BH/2+8),"text-anchor":"middle","font-size":15,"font-weight":800,class:"fg"},svg,"+ track mới"));
+      r.lost.forEach(t=>el("text",{x:T[t].x,y:T[t].y+(av?30:BH/2+20),"text-anchor":"middle","font-size":15,"font-weight":700,class:"fy"},svg,"không ghép (coast)"))}
+    const L=x=>x.map(d=>D[d].s.toFixed(2)).join(", ")||"—",P=m=>m.map(([t,d])=>`${T[t].id}↔${D[d].s.toFixed(2)}`).join(", ")||"—";
+    const txt=[`<p class="small"><b>Điểm cao</b> (≥ ${fmt(r.hi)}): ${L(r.H)} · <b>thấp</b> [${fmt(r.lo)}, ${fmt(r.hi)}): ${L(r.L)} · <b>dưới low</b>, không dùng: ${L(r.U)}</p>`];
+    if(stage>=1)txt.push(`<p class="small"><b class="qc">Tầng 1</b> · mọi track × điểm cao, gate ${av?"d² ≤ 9.21":"IoU ≥ 0.2"}: ${P(r.m1)}</p>`);
+    if(stage>=2)txt.push(`<p class="small"><b class="qk">Tầng 2</b> · track còn lại × điểm thấp, gate chặt hơn ${av?"d² ≤ 5.99":"IoU ≥ 0.5"}: ${P(r.m2)}</p>`);
+    if(stage>=3)txt.push(`<p class="small"><b>Kết quả</b> · detection thấp còn lại bị bỏ: ${L(r.freeL)} · detection cao còn lại ≥ new_thresh ${r.nt} mở track tentative: ${L(r.born)}${r.idle.length?` · cao nhưng &lt; new_thresh, không mở: ${L(r.idle)}`:""} · track không ghép: ${r.lost.map(t=>T[t].id).join(", ")||"—"}</p><p class="small muted">Tắt tầng 2 (byte = false): ${r.m2.length?r.m2.map(([t])=>T[t].id).join(", ")+" mất phép đo khung này.":"khung này không khác."}</p>`);
+    if(stage===0)txt.push(`<p class="small muted">T2 đang bị che: detection của nó chỉ có điểm thấp. T4 không có detection nào. Bấm "1 · tầng 1".</p>`);
+    $("#byOut").innerHTML=txt.join("")}
+  bindRange("byHi",draw,v=>v.toFixed(2));bindRange("byLo",draw,v=>v.toFixed(2));$("#byHiO").textContent="0.60";$("#byLoO").textContent="0.10";
+  let lastBr=null;onState(()=>{if(S.br!==lastBr){lastBr=S.br;const hi=S.br==="av"?0.5:0.6;$("#byHi").value=hi;$("#byHiO").textContent=hi.toFixed(2)}draw()})})();
+
+/* ================= prediction coach ================= */
+(function(){let ex="A";const ta=$("#prText");const saved=store.get("pred",{});
+  const START={A:{robot:["Tôi đoán ô q ___ · r ___ cho HOTA cao nhất trên tuning, vì ___.","NIS_mean ở ô được chọn sẽ ___ 4, vì ___."],av:["Tôi đoán ô σa ___ · σR×___ cho HOTA cao nhất trên tuning, vì ___.","NIS_mean ở ô được chọn sẽ ___ 2, vì ___."]},
+    B:{robot:["Tôi đoán bậc ___ tăng HOTA nhiều nhất ở normal, vì trong sảnh ___.","Ở dense, bậc ___ sẽ quan trọng hơn vì ___."],av:["Tôi đoán bậc ___ tăng HOTA nhiều nhất ở normal, vì trên đường ___.","Mahalanobis so với Euclid khi R đã chỉnh ở A sẽ ___, vì ___."]},
+    C:{robot:["Tôi đoán n_init nhỏ làm FP ___ và IDSW ___, vì ___.","max_age ___ khung là đủ vì người bị che thường ___."],av:["Tôi đoán n_init nhỏ làm FP ___ (bóng ma, biển báo) vì ___.","Xe buýt dừng 7 s nên max_age ___ sẽ ___ IDSW, vì ___."]},
+    D:{robot:["Giả thuyết: đổi ___ từ ___ thành ___ sẽ làm ___ (metric) ___ trên tuning normal và dense, vì ___."],av:["Giả thuyết: đổi ___ từ ___ thành ___ sẽ làm ___ (metric) ___ trên tuning normal và dense, vì ___."]}};
+  const ABOUT={A:"Đổi nhiễu quá trình và nhiễu đo. Runner chọn ô theo HOTA trung bình 4 seed tuning; bạn đoán cả HOTA lẫn NIS.",B:"Thang liên kết: mỗi bậc thêm một ý tưởng (dùng nhiễu chọn ở A). Đoán bậc nào tăng nhiều nhất, và cảnh đông có đổi kết luận không.",C:"n_init × max_age. Đoán đánh đổi giữa FP (bóng ma được xác nhận) và IDSW (track bị xoá quá sớm hoặc giữ quá lâu).",D:"Một giả thuyết của riêng bạn, một khoá Config. Ghi trước lần thử D đầu tiên."};
+  seg($("#prExp"),[["A","A"],["B","B"],["C","C"],["D","D"]],ex,k=>{saved[ex]=ta.value;store.set("pred",saved);ex=k;ta.value=saved[ex]||"";render()});
+  ta.value=saved[ex]||"";ta.addEventListener("input",()=>{saved[ex]=ta.value;store.set("pred",saved);render()});
+  function render(){const t=ta.value.trim(),f=fold(t);
+    $("#prStart").innerHTML="";START[ex][S.br].forEach(s=>{const b=h(`<button class="chip" type="button">${esc(s)}</button>`);b.onclick=()=>{ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+s;ta.dispatchEvent(new Event("input"));ta.focus()};$("#prStart").appendChild(b)});
+    const C=[[t.length>=40,`Độ dài ${t.length} / ≥ 40 ký tự (runner từ chối nếu ngắn hơn)`],
+      [/(^|[\s,(])(vi|do|boi|nen|khien|lam cho|nho|because)(?=[\s,.:;)]|$)/.test(f),"Có cơ chế: “vì …”, “do …”, “nên …”"],
+      [/(hota|idf1|mota|idsw|assa|deta|nis|\bfp\b|\bfn\b|recall|precision)/.test(f),"Có metric: HOTA, IDF1, MOTA, IDSW, FP, NIS…"],
+      [/(tuning|eval|normal|dense|q ?\d|r ?\d|sigma|σ|n_init|max_age|bac|o |greedy|hungarian|bytetrack|ngoai hinh|reid|cmc|euclid|mahalanobis|mac dinh|\d)/.test(f),"Có điều kiện: ô / bậc / tham số, normal hay dense, tuning"],
+      [!/_{3}/.test(t),"Không còn chỗ trống ___"]];
+    $("#prChk").innerHTML=C.map(([ok,s])=>`<i class="${ok?"y":"n"}">${ok?"✓":"✗"}</i><span>${s}</span>`).join("");
+    const ready=C.every(c=>c[0]);
+    setTerm($("#prCmd"),`<span class="d"># cd src/${S.br}${ready?"":"  ·  chưa đủ, sửa dòng ✗ bên trái trước"}</span>\n$ python run_lab.py predict ${ex} --mssv <i class="ms">${M()}</i> --text ${esc(q1(t||"…"))}\n$ python run_lab.py ${ex==="D"?"D --mssv "+M()+" --config configs/….json --label …":ex+" --mssv "+M()}`);
+    $("#prAbout").innerHTML=`<b>${ex}:</b> ${ABOUT[ex]} ${S.os==="unix"?"Lệnh dùng nháy đơn để zsh / bash không hiểu nhầm <code>!</code> hay <code>$</code>.":S.os==="ps"?"PowerShell: nháy đơn, dấu ' trong câu được nhân đôi.":"CMD: nháy kép; dấu \" trong câu được đổi thành '."}`}
+  onState(render)})();
+
+/* ================= experiment A grid + NIS ================= */
+(function(){const G={robot:{qs:[0.3,0.6,1.2,2.4],rs:[0.015,0.03,0.06],def:[0.6,0.06],ql:"q",rl:"r"},av:{qs:[1,2,4,8],rs:[1,2,3],def:[1,1],ql:"σa",rl:"σR×"}};let sel=null;
+  function grid(){const g=G[S.br];const host=$("#gridA");host.style.gridTemplateColumns=`auto repeat(${g.qs.length},1fr)`;
+    host.innerHTML=`<span class="hd">${g.rl} \\ ${g.ql}</span>`+g.qs.map(q=>`<span class="hd">${q}</span>`).join("");
+    const ratio=(q,r)=>+(q/r).toPrecision(6);
+    g.rs.forEach(r=>{host.appendChild(h(`<span class="hd">${r}</span>`));g.qs.forEach(q=>{const b=h(`<button type="button">${g.ql} ${q}<br>${g.rl}${S.br==="av"?"":" "}${r}</button>`);
+      const isDef=q===g.def[0]&&r===g.def[1];b.classList.toggle("def",isDef);if(sel&&sel[0]===q&&sel[1]===r)b.classList.add("on");else if(sel&&ratio(sel[0],sel[1])===ratio(q,r))b.classList.add("same");
+      b.onclick=()=>{sel=[q,r];grid()};host.appendChild(b)})});
+    const same=sel?g.rs.flatMap(r=>g.qs.filter(q=>ratio(q,r)===ratio(sel[0],sel[1])&&!(q===sel[0]&&r===sel[1])).map(q=>`${g.ql} ${q} · ${g.rl}${S.br==="av"?"":" "}${r}`)):[];
+    $("#gridAsay").innerHTML=sel?`Ô <b>${g.ql} ${sel[0]} · ${g.rl}${S.br==="av"?"":" "}${sel[1]}</b>: tỉ lệ ${g.ql} / ${g.rl.replace("×","")} = ${ratio(sel[0],sel[1])}. ${same.length?"Cùng tỉ lệ (tô vàng): "+same.join("; ")+".":"Không ô nào khác cùng tỉ lệ."}`:`Viền đậm = cấu hình mặc định (luôn có trong eval). Bấm một ô để thấy các ô <b>cùng tỉ lệ</b>.`}
+  // NIS calibrator
+  const N=4000,r=rng(5);const Z=Array.from({length:N},()=>[gauss(r),gauss(r),gauss(r),gauss(r)]);
+  const CHI={2:[0.0506,7.378],4:[0.484,11.143]};
+  function nis(){const svg=$("#nisFig");const dof=S.br==="av"?2:4,k=+$("#nisK").value,gate=S.br==="av"&&$("#nisGate").checked;
+    let v=Z.map(z=>{let s=0;for(let i=0;i<dof;i++)s+=z[i]*z[i];return s/(k*k)});const n0=v.length;if(gate)v=v.filter(x=>x<=9.21);
+    const mean=v.reduce((a,b)=>a+b,0)/v.length,[lo,hi]=CHI[dof],fin=v.filter(x=>x>=lo&&x<=hi).length/v.length;
+    const verdict=mean>1.2*dof?["overconfident","bad","tự tin quá: Q hoặc R khai báo nhỏ hơn thực tế"]:mean<0.8*dof?["underconfident","warn","thận trọng quá: Q hoặc R khai báo lớn hơn thực tế"]:["consistent","ok","độ bất định khai báo khớp sai lệch thực tế"];
+    svg.innerHTML="";const W=430,H=300,L=34,B=40,xmax=dof===2?14:20,bw=0.5,nb=xmax/bw;const cnt=new Array(nb).fill(0);v.forEach(x=>{const i=Math.floor(x/bw);if(i<nb)cnt[i]++});
+    const pdf=x=>dof===2?0.5*Math.exp(-x/2):x*Math.exp(-x/2)/4;const peak=Math.max(...cnt.map(c=>c/(n0*bw)),dof===2?0.5:0.19)*1.08;
+    const X=x=>L+(W-L-12)*x/xmax,Y=p=>H-B-(H-B-14)*p/peak;
+    el("rect",{x:X(lo),y:14,width:X(hi)-X(lo),height:H-B-14,class:"fg",opacity:.08},svg);
+    cnt.forEach((c,i)=>el("rect",{x:X(i*bw)+1,y:Y(c/(n0*bw)),width:X(bw)-X(0)-2,height:H-B-Y(c/(n0*bw)),class:"fp",opacity:.55},svg));
+    const pts=[];for(let s=0;s<=200;s++){const x=0.02+xmax*s/200;pts.push(X(x).toFixed(1)+","+Y(pdf(x)).toFixed(1))}el("polyline",{points:pts.join(" "),fill:"none",class:"sg","stroke-width":3},svg);
+    if(gate)el("line",{x1:X(9.21),x2:X(9.21),y1:14,y2:H-B,class:"sc","stroke-width":2.5,"stroke-dasharray":"6 4"},svg);
+    el("line",{x1:X(dof),x2:X(dof),y1:14,y2:H-B,class:"sg","stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+    el("line",{x1:X(mean),x2:X(mean),y1:14,y2:H-B,class:"sy","stroke-width":3},svg);el("text",{x:X(mean)+6,y:32,"font-size":15,"font-weight":700,class:"fy"},svg,"mean "+fmt(mean));
+    el("line",{x1:L,x2:W-12,y1:H-B,y2:H-B,class:"ax"},svg);for(let t=0;t<=xmax;t+=dof===2?2:4)el("text",{x:X(t),y:H-B+20,"text-anchor":"middle","font-size":15,class:"lab"},svg,String(t));
+    el("text",{x:W-12,y:H-6,"text-anchor":"end","font-size":15,class:"lab"},svg,"NIS");el("text",{x:X(hi)-4,y:H-B-8,"text-anchor":"end","font-size":15,class:"fg"},svg,`χ²${dof===2?"₂":"₄"} · vùng 95 %`);
+    $("#nisOut").innerHTML=`<dl class="kv"><dt>NIS trung bình</dt><dd>${fmt(mean)} <span class="muted">(kỳ vọng ${dof})</span></dt><dt>trong khoảng 95 %</dt><dd>${Math.round(fin*100)} %</dd>${gate?`<dt>bị gate loại</dt><dd>${Math.round((1-v.length/n0)*100)} % cặp</dd>`:""}<dt>kết luận</dt><dd class="verdict ${verdict[1]}">${verdict[0]}</dd></dl><p class="small muted" style="margin:.3em 0 0">${verdict[2]}. Luật ±20 % như docstring TODO 7 (AV).</p>`}
+  function ratio(){const c=+$("#ratC").value;const ss=(q,rr)=>{let P=1;for(let i=0;i<400;i++){const Pm=P+q;P=Pm*rr/(Pm+rr)}const Pm=P+q;return{Pm,K:Pm/(Pm+rr),S:Pm+rr}};const a=ss(c,c),b=ss(1,1);
+    $("#ratKv").innerHTML=`<dt>Q, R khai báo</dt><dd>${fmt(c)}, ${fmt(c)}</dd><dt class="qk">K ổn định</dt><dd class="qk">${fmt(a.K,3)}</dd><dt>S khai báo</dt><dd>${fmt(a.S,2)}</dd><dt>NIS trung bình (1-D)</dt><dd class="qy">≈ ${fmt(b.S/a.S,2)}</dd>`}
+  bindRange("nisK",nis,v=>v.toFixed(2));$("#nisGate").onchange=nis;bindRange("ratC",ratio,v=>"×"+v.toFixed(2));$("#nisKO").textContent="1.00";$("#ratCO").textContent="×1.00";ratio();
+  let lastBr=null;onState(()=>{if(S.br!==lastBr){lastBr=S.br;sel=null}grid();nis()})})();
+
+/* ================= TODO 7: appearance (Robot) + NIS quiz (AV) ================= */
+(function(){const svg=$("#appFig");svg.setAttribute("viewBox","0 0 760 410");const r=rng(77);const A=40,B=56,NF=20;
+  const det=Array.from({length:NF},(_,k)=>{const low=k>=9&&k<=12;return{a:low?A+55+gauss(r)*25:A+gauss(r)*5,low}});
+  const toV=d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)],toD=v=>Math.atan2(v[1],v[0])*180/Math.PI;
+  function draw(){const al=+$("#apA").value,useLow=$("#apLow").checked;let e=null;const tr=[];
+    det.forEach(d=>{if(!d.low||useLow){const f=toV(d.a);if(!e)e=f;else{e=[al*e[0]+(1-al)*f[0],al*e[1]+(1-al)*f[1]]}const n=Math.hypot(e[0],e[1]);e=[e[0]/n,e[1]/n]}tr.push(e?toD(e):null)});
+    svg.innerHTML="";const L=50,W=500,T=20,Bt=330;const X=k=>L+(W-L)*k/(NF-1),Y=a=>Bt-(Bt-T)*(a-10)/(120-10);
+    [20,40,60,80,100].forEach(a=>{el("line",{x1:L,x2:W,y1:Y(a),y2:Y(a),class:"gl"},svg);el("text",{x:L-8,y:Y(a)+5,"text-anchor":"end","font-size":15.5,class:"lab"},svg,a+"°")});
+    el("rect",{x:X(8.5),y:T,width:X(12.5)-X(8.5),height:Bt-T,class:"fy",opacity:.07},svg);el("text",{x:X(10.5),y:T+16,"text-anchor":"middle","font-size":15.5,class:"fy"},svg,"bị che");
+    el("line",{x1:L,x2:W,y1:Y(A),y2:Y(A),class:"sg","stroke-width":2,"stroke-dasharray":"6 5"},svg);el("text",{x:W+6,y:Y(A)+5,"font-size":15,class:"fg"},svg,"người A");
+    el("line",{x1:L,x2:W,y1:Y(B),y2:Y(B),class:"si","stroke-width":2,"stroke-dasharray":"2 5"},svg);el("text",{x:W+6,y:Y(B)+5,"font-size":15,class:"lab"},svg,"người B (giống A)");
+    det.forEach((d,k)=>el("circle",{cx:X(k),cy:Y(clamp(d.a,10,120)),r:5.5,class:d.low?"sz":"fz",fill:d.low?"none":null,"stroke-width":2},svg));
+    el("polyline",{points:tr.map((a,k)=>a==null?"":X(k).toFixed(1)+","+Y(a).toFixed(1)).filter(Boolean).join(" "),fill:"none",class:"sx","stroke-width":3.4},svg);
+    el("text",{x:L,y:Bt+26,"font-size":15,class:"lab"},svg,"khung →");
+    // compass
+    const cx=650,cy=180,R0=95;el("circle",{cx,cy,r:R0,fill:"none",class:"sl","stroke-width":2},svg);
+    const ray=(a,cls,w,dash)=>{const v=toV(a);el("line",{x1:cx,y1:cy,x2:cx+R0*v[0],y2:cy-R0*v[1],class:cls,"stroke-width":w,"stroke-dasharray":dash,"stroke-linecap":"round"},svg)};
+    ray(A,"sg",2.5,"6 5");ray(B,"si",2.5,"2 5");ray(tr[NF-1],"sx",5);
+    const cosd=(a,b)=>1-Math.cos((a-b)*Math.PI/180);const dA=cosd(tr[NF-1],A),dB=cosd(tr[NF-1],B),dLow=cosd(tr[12],A);
+    el("text",{x:cx,y:cy+R0+26,"text-anchor":"middle","font-size":15,class:"lab"},svg,"khung cuối");
+    $("#apAO").textContent=al.toFixed(2);
+    svg.dataset.say=`d_app tới A ${fmt(dA,3)} · tới B ${fmt(dB,3)} · sau quãng che (khung 12): ${fmt(dLow,3)}`;
+    el("text",{x:L,y:Bt+48,"font-size":15,class:"fink2"},svg,svg.dataset.say);
+    if(dB<=0.25)el("text",{x:L,y:Bt+70,"font-size":15,class:"fy","font-weight":700},svg,"Người B cũng dưới ngưỡng 0.25: ngoại hình không tách được hai người giống nhau.")}
+  $("#apA").addEventListener("input",draw);$("#apLow").onchange=draw;draw();
+  function fuse(){const ic=+$("#fuI").value,d=+$("#fuD").value;$("#fuIO").textContent=ic.toFixed(2);$("#fuDO").textContent=d.toFixed(2);
+    const far=ic>0.5,diff=d>0.25;const da=far||diff?1:d/2;const c=Math.min(ic,da);
+    const why=far?"box quá xa (cost IoU > 0.5) → không tin ngoại hình, d_app = 1":diff?"ngoại hình quá khác (d_app > 0.25) → d_app = 1":`gần và giống → d_app / 2 = ${fmt(da,3)}`;
+    $("#fuOut").innerHTML=`<dl class="kv"><dt>luật</dt><dd style="font-family:var(--f-body);font-weight:500">${why}</dd><dt>cost = min(IoU, d_app)</dt><dd class="qc">${fmt(c,3)}</dd><dt>bên quyết định</dt><dd>${c<ic?"ngoại hình":"IoU"}</dd></dl><p class="small muted" style="margin:.3em 0 0">Ngưỡng 0.25 và 0.5 là mặc định của <code>fuse_appearance</code>. Ô đã là <code>INF_COST</code> (IoU dưới gate) giữ nguyên.</p>`}
+  bindRange("fuI",fuse);bindRange("fuD",fuse);fuse();
+  // AV quiz
+  const qr=rng(9);const mk=k=>Array.from({length:40},()=>{const a=gauss(qr),b=gauss(qr);return(a*a+b*b)/(k*k)});
+  const SETS=[[mk(0.78),"overconfident"],[mk(1.0),"consistent"],[mk(1.45),"underconfident"]];
+  const host=$("#nisQuiz");SETS.forEach(([v,ans],i)=>{const m=v.reduce((a,b)=>a+b,0)/v.length;const c=h(`<div class="card"><b>Mẫu ${i+1}</b><svg viewBox="0 0 220 64" style="width:100%;height:auto"></svg><div class="btns"></div><span class="small why"></span></div>`);
+    const s=$("svg",c);el("line",{x1:5,x2:215,y1:44,y2:44,class:"ax"},s);el("line",{x1:5+2*14,x2:5+2*14,y1:6,y2:48,class:"sg","stroke-dasharray":"3 3"},s);el("text",{x:5+2*14+4,y:62,"font-size":17,class:"fg"},s,"2");
+    v.forEach((x,k)=>el("circle",{cx:5+Math.min(x,14.8)*14,cy:38-(k%5)*7,r:3,class:"fp",opacity:.75},s));
+    [["overconfident","tự tin quá"],["consistent","vừa"],["underconfident","thận trọng quá"]].forEach(([k,t])=>{const b=h(`<button class="chip" type="button">${t}</button>`);b.onclick=()=>{const ok=k===ans;c.classList.remove("right","wrong");c.classList.add(ok?"right":"wrong");
+      $(".why",c).innerHTML=`${ok?"✓":"✗"} mean = ${fmt(m)} so với 2 (±20 %): <b>${ans}</b>.`};$(".btns",c).appendChild(b)});host.appendChild(c)})})();
+
+/* ================= CMC ================= */
+(function(){const svg=$("#cmcFig");const f=600,cx=640,cy=360,sc=800/1280;const P=[[-2.2,4.5],[0.6,7.5],[2.6,3.6],[-2.9,11]];
+  const proj=(X,Yh,Z)=>[cx+f*X/Z,cy+f*(1-Yh)/Z];
+  const Hm=(u,v,ps)=>{const x=(u-cx)/f,y=(v-cy)/f;const c=Math.cos(ps),s=Math.sin(ps);const X=c*x+s,Z=-s*x+c;return[cx+f*X/Z,cy+f*y/Z]};
+  const boxOf=(X,Z)=>{const a=proj(X-0.25,1.75,Z),b=proj(X+0.25,0,Z);return[a[0],a[1],b[0],b[1]]};
+  const iou=(a,b)=>{const iw=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),ih=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));const i=iw*ih;return i/((a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-i)};
+  function draw(){const ps=+$("#cmYaw").value,on=$("#cmOn").checked;$("#cmYawO").textContent=ps.toFixed(3);svg.innerHTML="";
+    el("rect",{x:0,y:0,width:800,height:450,class:"ftint",opacity:.6},svg);el("line",{x1:0,x2:800,y1:cy*sc,y2:cy*sc,class:"gl"},svg);
+    const rows=[];P.forEach(([X,Z],i)=>{const prev=boxOf(X,Z);const wc=[[prev[0],prev[1]],[prev[2],prev[1]],[prev[0],prev[3]],[prev[2],prev[3]]].map(p=>Hm(p[0],p[1],ps));
+      const det=[Math.min(...wc.map(p=>p[0])),Math.min(...wc.map(p=>p[1])),Math.max(...wc.map(p=>p[0])),Math.max(...wc.map(p=>p[1]))];
+      let pred=prev.slice();if(on){const c0=[(prev[0]+prev[2])/2,(prev[1]+prev[3])/2],c1=Hm(c0[0],c0[1],ps),w=prev[2]-prev[0],hh=prev[3]-prev[1];pred=[c1[0]-w/2,c1[1]-hh/2,c1[0]+w/2,c1[1]+hh/2]}
+      const io=iou(pred,det);const R=b=>({x:b[0]*sc,y:b[1]*sc,width:(b[2]-b[0])*sc,height:(b[3]-b[1])*sc});
+      const ix0=Math.max(pred[0],det[0]),ix1=Math.min(pred[2],det[2]),iy0=Math.max(pred[1],det[1]),iy1=Math.min(pred[3],det[3]);if(ix1>ix0&&iy1>iy0)el("rect",R([ix0,iy0,ix1,iy1]),svg).setAttribute("class","fc"),svg.lastChild.setAttribute("opacity",".35");
+      el("rect",Object.assign(R(pred),{fill:"none",class:"sx","stroke-width":3,"stroke-dasharray":"8 5"}),svg);
+      el("rect",Object.assign(R(det),{class:"fz",style:"fill-opacity:.1;stroke:var(--z)","stroke-width":3}),svg);
+      el("text",{x:det[0]*sc,y:det[1]*sc-8,"font-size":15,"font-weight":700,class:io>=0.2?"fc":"fy"},svg,`IoU ${fmt(io)}`);rows.push([Z,io,(det[0]+det[2])/2-(prev[0]+prev[2])/2])});
+    const sh=f*Math.tan(ps);
+    $("#cmOut").innerHTML=`<dl class="kv"><dt>tâm ảnh dời</dt><dd>${fmt(sh,1)} px</dd><dt>gate tầng 1</dt><dd>IoU ≥ 0.2</dd></dl><table class="mini" style="margin-top:.4em"><tr><th>người cách</th><th>dời (px)</th><th>IoU ${on?"có CMC":"không CMC"}</th></tr>${rows.map(([z,io,d])=>`<tr><td>${z} m</td><td class="n">${fmt(d,1)}</td><td class="n"><span class="verdict ${io>=0.2?"ok":"bad"}">${fmt(io)}</span></td></tr>`).join("")}</table><p class="small muted" style="margin:.3em 0 0">Người ở xa có box hẹp: chỉ cần dời vài chục pixel là IoU về 0, dù họ đứng yên.</p>`}
+  $("#cmYaw").addEventListener("input",draw);$("#cmOn").onchange=draw;draw()})();
+
+/* ================= experiment B ladder ================= */
+(function(){const svg=$("#ladFig");let sel=2;
+  const RB={robot:[["IoU · greedy · 1 tầng",'{"assoc": "greedy", "byte": false}',"Mốc xuất phát: ghép tham lam, chỉ detection điểm cao.","Sau gate IoU, mỗi track thường còn bao nhiêu ứng viên?"],
+    ["IoU · Hungarian · 1 tầng",'{"byte": false}',"Đổi greedy → Hungarian (TODO 4).","Khi nào Hungarian có \"đất\" để hơn greedy? Cảnh của bạn có nhiều tình huống đó không?"],
+    ["+ ByteTrack 2 tầng","{}  (mặc định)","Detection điểm thấp cứu track bị che (TODO 6).","Trong sảnh, người che người thường xuyên đến đâu?"],
+    ["+ ngoại hình (ReID)",'{"appearance": true}',"Trộn ngoại hình khi hai box chồng nhau (TODO 7). Đứng trên bậc 3.","Hai người mặc giống nhau thì ngoại hình giúp hay hại?"],
+    ["+ bù chuyển động camera",'{"cmc": true}',"Dời box dự đoán khi robot quay (TODO 8). Đứng trên bậc 3, không có ReID.","Trong 60 s, robot quay bao nhiêu lần? Mở trình xem để đếm."],
+    ["+ ReID + CMC",'{"appearance": true, "cmc": true}',"Cả hai ý tưởng.","Hai ý tưởng sửa hai lỗi khác nhau thì cộng dồn, hay chồng lấn?"]],
+   av:[["Euclid 2 m · greedy · 1 tầng",'{"cost": "euclid", "assoc": "greedy", "byte": false}',"Mốc xuất phát: gate cố định 2 m, ghép tham lam.","Xe ở xa (nhiễu lớn) và xe máy lượn: 2 m là chặt hay lỏng?"],
+    ["Mahalanobis · greedy · 1 tầng",'{"assoc": "greedy", "byte": false}',"Gate theo hình dạng của P và R (TODO 3).","Gate nào thích nghi với khoảng cách và độ bất định?"],
+    ["Mahalanobis · Hungarian · 1 tầng",'{"byte": false}',"Greedy → Hungarian (TODO 4).","Cặp xe máy song song: sau gate, mỗi hàng còn mấy ứng viên?"],
+    ["+ ByteTrack 2 tầng","{}  (mặc định)","Phép đo điểm thấp (vài điểm LiDAR sau xe buýt) cứu track (TODO 6).","Xe sau xe buýt có phép đo điểm thấp bao lâu một lần?"],
+    ["Euclid 2 m · Hungarian · 2 tầng",'{"cost": "euclid"}',"Bậc kiểm chứng: bỏ riêng Mahalanobis khỏi cấu hình đầy đủ.","Mahalanobis còn hơn Euclid không, khi R đã được chỉnh ở A?"]]};
+  function draw(){const L=RB[S.br];svg.innerHTML="";arrowDefs(svg,"ldA","fi");if(sel>=L.length)sel=2;
+    // a real ladder: rung 1 at the bottom; side-by-side rungs share a level
+    const LV=S.br==="robot"?[[0],[1],[2],[3,4],[5]]:[[0],[1],[2],[3,4]];const H=440,top=14,gap=12,rh=(H-top-10-gap*(LV.length-1))/LV.length,x0=70,x1=820;
+    el("line",{x1:46,x2:46,y1:6,y2:H-4,class:"sl","stroke-width":6,"stroke-linecap":"round"},svg);el("line",{x1:844,x2:844,y1:6,y2:H-4,class:"sl","stroke-width":6,"stroke-linecap":"round"},svg);
+    LV.forEach((lv,li)=>{const y=H-10-(li+1)*rh-li*gap;lv.forEach((ri,k)=>{const w=(x1-x0-(lv.length-1)*16)/lv.length,x=x0+k*(w+16),r=L[ri],on=ri===sel;
+      const side=S.br==="av"&&ri===4;const g=el("g",{style:"cursor:pointer"},svg);
+      el("rect",{x,y,width:w,height:rh,rx:12,style:on?"fill:var(--s3);stroke:var(--s3)":side?"fill:var(--board);stroke:var(--s3)":"fill:var(--s3t);stroke:var(--s3)","stroke-width":2,"stroke-dasharray":side?"7 5":null},g);
+      el("text",{x:x+16,y:y+rh/2+6,"font-size":17,"font-weight":800,style:`fill:var(--${on?"board":"s3"})`},g,"bậc "+(ri+1));
+      el("text",{x:x+86,y:y+rh/2+6,"font-size":17,"font-weight":700,style:`fill:var(--${on?"board":"ink"})`},g,r[0]);
+      g.onclick=()=>{sel=ri;draw()}});
+      if(li<LV.length-1)el("line",{x1:58,x2:58,y1:y-1,y2:y-gap+1,class:"si","stroke-width":2,"marker-end":"url(#mk-ldA)"},svg)});
+    $("#ladCap").textContent=`${L.length} bậc × 2 mật độ (normal, dense) × (4 seed tuning + 4 seed eval). Runner chọn theo HOTA tuning ở normal. ${S.br==="robot"?"Bậc 4 và 5 cùng đứng trên bậc 3; bậc 6 = cả hai.":"Bậc 5 là bậc kiểm chứng: cấu hình đầy đủ nhưng bỏ Mahalanobis."}`;
+    const r=L[sel];$("#ladInfo").innerHTML=`<span class="lbl">Bậc ${sel+1} · ${esc(r[0])}</span><p class="small muted" style="margin:0">Khoá đổi so với cấu hình chọn ở A:</p><pre class="term nocopy" style="margin:.3em 0">${esc(r[1])}</pre><p>${r[2]}</p><div class="callout"><b class="k">Đoán trước</b><span class="small">${r[3]}</span></div><p class="small muted" style="margin:.5em 0 0">Báo cáo: bậc tăng HOTA nhiều nhất (eval) và cơ chế; Hungarian so với greedy chênh bao nhiêu và vì sao chỉ chừng đó; dense có đổi kết luận không.</p>`}
+  onState(draw)})();
+
+/* ================= experiment C lifecycle timeline ================= */
+(function(){const svg=$("#lcFig");const NF=40;
+  const OBJ=[{n:"Vật A",real:true,on:k=>!(k>=14&&k<=17)},{n:"Vật B",real:true,on:k=>k>=3&&!(k>=10&&k<=24)},{n:"Vật C",real:true,on:k=>k>=20},{n:"bóng ma 1",real:false,on:k=>k===6||k===7},{n:"bóng ma 2",real:false,on:k=>k===28},{n:"bóng ma 3",real:false,on:k=>k>=31&&k<=33}];
+  function sim(n,a){let nid=1;return OBJ.map(o=>{let tr=null;const fr=[];for(let k=0;k<NF;k++){const d=o.on(k);let st=null,out=false,id=null;
+      if(d){if(!tr){tr={id:nid++,state:n<=1?"confirmed":"tentative",hits:1,tsu:0}}else{tr.hits++;tr.tsu=0;if(tr.state==="tentative"&&tr.hits>=n)tr.state="confirmed"}}
+      else if(tr){tr.tsu++;if(tr.state==="tentative"||tr.tsu>a){tr.state="deleted"}}
+      if(tr){st=tr.state;id=tr.id;out=tr.state==="confirmed"&&tr.tsu===0;if(tr.state==="deleted")tr=null}fr.push({d,st,out,id})}return fr})}
+  function draw(){const n=+$("#lcN").value,a=+$("#lcA").value;const R=sim(n,a);svg.innerHTML="";const L=110,W=850,X=k=>L+(W-L)*k/NF,rowH=56,Y=i=>14+i*rowH;
+    for(let k=0;k<=NF;k+=5){el("line",{x1:X(k),x2:X(k),y1:16,y2:Y(OBJ.length)-6,class:"gl"},svg);el("text",{x:X(k),y:Y(OBJ.length)+14,"text-anchor":"middle","font-size":16,class:"lab"},svg,String(k))}
+    let fp=0,fn=0,sw=0;
+    R.forEach((fr,i)=>{const o=OBJ[i],y=Y(i);el("text",{x:L-10,y:y+27,"text-anchor":"end","font-size":16,"font-weight":o.real?700:400,class:o.real?"fink":"lab"},svg,o.n);
+      let lastOut=null;fr.forEach((f,k)=>{if(f.st){const cls=f.st==="tentative"?"fp":"fx";el("rect",{x:X(k)+1,y:y+8,width:X(1)-X(0)-2,height:26,class:cls,opacity:f.st==="deleted"?0:f.out||f.st==="tentative"?.85:.28,rx:3},svg)}
+        if(f.d)el("circle",{cx:X(k)+(X(1)-X(0))/2,cy:y+44,r:4,class:"fz"},svg);
+        if(f.out&&o.real){if(lastOut!=null&&lastOut!==f.id){sw++;el("line",{x1:X(k),x2:X(k),y1:y+2,y2:y+40,class:"sy","stroke-width":4},svg)}lastOut=f.id}
+        if(f.out&&!o.real)fp++;if(o.real&&f.d&&!f.out)fn++;
+        if(f.st&&(k===0||fr[k-1].id!==f.id))el("text",{x:X(k)+2,y:y+27,"font-size":15.5,"font-weight":800,style:"fill:var(--board)"},svg,"#"+f.id)})});
+    $("#lcCnt").innerHTML=`<div class="card"><div class="stat" style="--c:var(--p)"><b>${fn}</b><span>khung vật thật có detection mà chưa được xuất (chờ xác nhận, hoặc track mới sau khi bị xoá)</span></div></div><div class="card"><div class="stat" style="--c:var(--y)"><b>${fp}</b><span>khung bóng ma được xuất (FP)</span></div></div><div class="card"><div class="stat" style="--c:var(--y)"><b>${sw}</b><span>lần một vật thật đổi ID</span></div></div>`}
+  const GC={robot:{n:[1,3,5],a:[5,30,60],def:[3,30],u:"khung"},av:{n:[1,3,5],a:[3,10,40],def:[3,10],u:"bước"}};
+  function grid(){const g=GC[S.br];$("#gridC").innerHTML=`<table class="mini"><tr><th>n_init \\ max_age</th>${g.a.map(a=>`<th>${a}</th>`).join("")}</tr>${g.n.map(n=>`<tr><td><b>${n}</b></td>${g.a.map(a=>`<td style="${n===g.def[0]&&a===g.def[1]?"font-weight:800":""}">${n===g.def[0]&&a===g.def[1]?"mặc định":"·"}</td>`).join("")}</tr>`).join("")}</table><p class="small muted" style="margin:.3em 0 0">max_age tính bằng ${g.u} (10 Hz). Lưới C dùng cấu hình chọn ở B. Liên kết trong lab <b>không</b> biết trước: track cũ đang coast có thể "cướp" detection của vật khác.</p>`}
+  bindRange("lcN",draw);bindRange("lcA",draw);$("#lcNO").textContent=$("#lcN").value;$("#lcAO").textContent=$("#lcA").value;draw();onState(grid)})();
+
+/* ================= diagnose ================= */
+(function(){const COLS={robot:["seed","t_s","person","old_id","new_id","gap_frames","turning","lookalike"],av:["seed","t_s","actor","kind","old_id","new_id","gap_steps","pair_bike","after_occlusion"]};
+  const BINS={robot:[[0,1,"swap_0gap","đổi ngay: hai người cắt nhau"],[2,29,"gap_2_29","bị che ngắn"],[30,60,"reentry_30plus","mất ≥ 3 s: ra khỏi khung, quay lại"]],av:[[0,1,"swap_0gap","đổi ngay"],[2,10,"gap_2_10","mất ≤ 1 s"],[11,60,"gap_11plus","mất > 1 s: sau xe buýt…"]]};
+  function fig(){const svg=$("#dgFig");svg.innerHTML="";const B=BINS[S.br],X=v=>30+700*v/60;const cols=["y","p","k"];
+    B.forEach(([a,b,k,t],i)=>{const x=30+i*236;el("rect",{x,y:62,width:226,height:74,rx:10,style:`fill:var(--${cols[i]}t);stroke:var(--${cols[i]})`,"stroke-width":2},svg);
+      el("text",{x:x+12,y:88,"font-size":16,"font-weight":800,style:`fill:var(--${cols[i]});font-family:var(--f-mono)`},svg,k);el("text",{x:x+12,y:112,"font-size":15,class:"lab"},svg,t.length>27?t.slice(0,26)+"…":t);
+      el("text",{x:x+12,y:130,"font-size":15.5,class:"lab"},svg,b>=60?`mất ≥ ${a}`:a===0?"mất 0–1":`mất ${a}–${b}`)});
+    el("text",{x:30,y:166,"font-size":15,class:"lab"},svg,`khoảng mất dấu tính bằng ${S.br==="av"?"bước":"khung"} (10 Hz), giữa ID cũ và ID mới`);
+    el("text",{x:30,y:40,"font-size":15,"font-weight":700,class:"lab",style:"letter-spacing:.06em"},svg,"MỖI LẦN ĐỔI ID RƠI VÀO MỘT NHÓM");
+    const flags=S.br==="av"?["bike / car_bus","pair_bikes","after_occlusion"]:["while_turning","lookalike"];
+    el("text",{x:30,y:224,"font-size":15,"font-weight":700,class:"lab",style:"letter-spacing:.06em"},svg,"CỜ NGỮ CẢNH (ĐẾM RIÊNG, CÓ THỂ TRÙNG)");
+    let x=30;flags.forEach(f=>{const w=f.length*9.5+24;el("rect",{x,y:238,width:w,height:34,rx:17,class:"ftint",style:"stroke:var(--line)"},svg);el("text",{x:x+w/2,y:260,"text-anchor":"middle","font-size":15,"font-weight":700,class:"fink2",style:"font-family:var(--f-mono)"},svg,f);x+=w+12})}
+  function parse(){const raw=$("#dgLine").value.trim();const out=$("#dgOut");const C=COLS[S.br];
+    $("#dgLine").placeholder=C.join(",")+"\n(dán một dòng dữ liệu bên dưới tiêu đề)";
+    if(!raw){out.innerHTML=`<p class="small muted">Cột của tệp sự kiện (${S.br==="av"?"AV":"Robot"}): <code style="white-space:normal">${C.join(", ")}</code>. Dán một dòng (có hoặc không kèm tiêu đề): copilot đổi seed thành <code>--index</code> và dựng lệnh mở trình xem.</p>`;return}
+    let lines=raw.split(/\r?\n/).filter(Boolean),head=C;if(/^seed,/.test(lines[0])){head=lines[0].split(",");lines=lines.slice(1)}if(!lines.length){out.innerHTML=`<p class="small">Mới có tiêu đề: dán thêm một dòng dữ liệu.</p>`;return}
+    const v=lines[0].split(",");const row={};head.forEach((k,i)=>row[k.trim()]=(v[i]||"").trim());
+    if(!/^\d+$/.test(row.seed||"")){out.innerHTML=`<p class="verdict bad small">Không đọc được seed. Cột của nhánh ${S.br}: ${C.join(", ")}. Đang xem đúng nhánh chưa?</p>`;return}
+    let idx=null,msg="";if(okM(S.mssv)){const sd=seedsFor(S.mssv,S.br).tuning;idx=sd.indexOf(+row.seed);if(idx<0)msg=`<p class="verdict bad small">Seed ${row.seed} không thuộc 4 seed tuning của MSSV ${esc(S.mssv)} (${pyList(sd)}). Sai MSSV, hoặc sai nhánh?</p>`}
+    else msg=`<p class="small verdict warn">Nhập MSSV ở thanh bên để đổi seed thành --index.</p>`;
+    const gap=+(row.gap_frames??row.gap_steps);const bin=BINS[S.br].find(([a,b])=>gap>=a&&gap<=b)||BINS[S.br][2];
+    const flags=S.br==="av"?[row.kind,row.pair_bike==="True"?"pair_bikes":null,row.after_occlusion==="True"?"after_occlusion":null]:[row.turning==="True"?"while_turning":null,row.lookalike==="True"?"lookalike":null];
+    out.innerHTML=`${msg}<dl class="kv"><dt>seed</dt><dd>${esc(row.seed)}${idx!=null&&idx>=0?` → --index ${idx}`:""}</dd><dt>thời điểm</dt><dd>${esc(row.t_s)} s · khung ${Math.round(+row.t_s*10)}</dd><dt>${S.br==="av"?"vật":"người"}</dt><dd>${esc(row.person??row.actor)}: ID ${esc(row.old_id)} → ${esc(row.new_id)}</dd><dt>nhóm</dt><dd>${bin[2]} (mất ${gap})</dd><dt>cờ</dt><dd>${flags.filter(Boolean).map(esc).join(", ")||"—"}</dd></dl>
+      <pre class="term" style="margin-top:.5em">$ python run_lab.py view --mssv <i class="ms">${M()}</i> --index ${idx!=null&&idx>=0?idx:"<0-3>"}
+<span class="d"># mở results/view_tuning${idx!=null&&idx>=0?idx:"N"}_normal.html, tua tới ${esc(row.t_s)} s (vài giây trước đó)</span></pre>`;fixCopies()}
+  $("#dgLine").addEventListener("input",parse);onState(()=>{fig();parse()})})();
+
+/* ================= view ================= */
+(function(){let idx=0,dens="normal";
+  function render(){const host=$("#vwSeeds");if(okM(S.mssv)){const sd=seedsFor(S.mssv,S.br).tuning;host.innerHTML=`<div class="chips">${sd.map((s,i)=>`<button class="chip${i===idx?" on":""}" data-i="${i}" type="button">--index ${i} · seed ${s}</button>`).join("")}</div>`;
+      $$("button",host).forEach(b=>b.onclick=()=>{idx=+b.dataset.i;render()})}else host.innerHTML=`<p class="small verdict warn">Nhập MSSV ở thanh bên để thấy 4 seed tuning của bạn.</p><div class="chips">${[0,1,2,3].map(i=>`<button class="chip${i===idx?" on":""}" data-i="${i}" type="button">--index ${i}</button>`).join("")}</div>`;
+    if(!okM(S.mssv))$$("button",host).forEach(b=>b.onclick=()=>{idx=+b.dataset.i;render()});
+    const d=h(`<div class="seg" style="margin-top:.4em"></div>`);host.appendChild(d);seg(d,[["normal","normal"],["dense","dense"]],dens,k=>{dens=k;render()});
+    setTerm($("#vwCmd"),`$ python run_lab.py view --mssv <i class="ms">${M()}</i> --index ${idx}${dens==="dense"?" --density dense":""}
+<span class="d"># → results/view_tuning${idx}_${dens}.html · mở bằng trình duyệt, chạy offline</span>`)}
+  onState(render)})();
+
+/* ================= metrics toy ================= */
+(function(){const MT=DATA.metrics;if(!MT)return;const on=store.get("mt",{});
+  const LBL={idsw:"Đổi ID: A từ khung 10",miss:"Bỏ sót B: khung 6–10",fp:"Track giả: khung 12–17",swap:"Hoán đổi A ↔ B từ khung 14",loc:"Box lệch: độ khít 0.6"};
+  const host=$("#mtTog");MT.toggles.forEach(k=>{const b=h(`<button class="chip" type="button">${LBL[k]}</button>`);b.classList.toggle("on",!!on[k]);b.onclick=()=>{on[k]=!on[k];b.classList.toggle("on",!!on[k]);store.set("mt",on);draw()};host.appendChild(b)});
+  const COL={1:"var(--x)",2:"var(--cst)",3:"var(--g)",4:"var(--k)",5:"var(--y)"};
+  function draw(){const t=Object.fromEntries(MT.toggles.map(k=>[k,!!on[k]]));const key=MT.toggles.map(k=>t[k]?1:0).join("");const m=MT.combos[key],b0=MT.combos["0".repeat(MT.toggles.length)];
+    const svg=$("#mtFig");svg.innerHTML="";const NF=MT.frames,L=110,W=850,X=k=>L+(W-L)*k/NF,cw=(W-L)/NF;const rows=["người A","người B","người C","(không ai)"];
+    rows.forEach((r,i)=>el("text",{x:L-10,y:40+i*62+22,"text-anchor":"end","font-size":15,"font-weight":700,class:i<3?"fink":"lab"},svg,r));
+    for(let k=0;k<NF;k++){const a=t.idsw&&k>=10?4:1;let aid=a,bid=2;if(t.swap&&k>=14){aid=bid;bid=a}
+      const cells=[aid,(t.miss&&k>=6&&k<=10)?null:bid,k>=4?3:undefined,t.fp&&k>=12&&k<=17?5:undefined];
+      cells.forEach((id,i)=>{const y=40+i*62;if(id===undefined)return;if(i<3)el("rect",{x:X(k)+1,y,width:cw-2,height:36,rx:4,fill:"none",class:"sg","stroke-width":1.5,"stroke-dasharray":"3 3"},svg);
+        if(id==null){el("text",{x:X(k)+cw/2,y:y+24,"text-anchor":"middle","font-size":15,class:"fy","font-weight":800},svg,"·");return}
+        el("rect",{x:X(k)+(t.loc&&i<3?5:2),y:y+(t.loc&&i<3?5:2),width:cw-4,height:32,rx:4,style:`fill:${COL[id]}`,opacity:t.loc&&i<3?.6:.9},svg);
+        el("text",{x:X(k)+cw/2+(t.loc&&i<3?3:0),y:y+24,"text-anchor":"middle","font-size":15,"font-weight":800,style:"fill:var(--board)"},svg,String(id))})}
+    for(let k=0;k<=NF;k+=5)el("text",{x:X(k),y:290,"text-anchor":"middle","font-size":15.5,class:"lab"},svg,String(k));
+    const bar=(k,v,c,b)=>`<div class="mrow"><b>${k}</b><div class="mbar"><i style="width:${Math.max(0,v)*100}%;background:var(--${c})"></i><s style="left:calc(${b*100}% - 1px)"></s></div><span class="num">${fmt(v,3)}</span></div>`;
+    $("#mtBars").innerHTML=bar("MOTA",m.MOTA,"s3",b0.MOTA)+bar("IDF1",m.IDF1,"x",b0.IDF1)+bar("HOTA",m.HOTA,"s4",b0.HOTA)+`<div style="height:.2em"></div>`+bar("DetA",m.DetA,"z",b0.DetA)+bar("AssA",m.AssA,"k",b0.AssA);
+    $("#mtCnt").innerHTML=`<dl class="kv" style="grid-template-columns:auto auto auto auto"><dt>GT</dt><dd>${m.TP+m.FN}</dd><dt>TP</dt><dd>${m.TP}</dd><dt>FN</dt><dd>${m.FN}</dd><dt>FP</dt><dd>${m.FP}</dd><dt>IDSW</dt><dd class="qy">${m.IDSW}</dd><dt>IDTP</dt><dd>${m.IDTP}</dd><dt>IDFP</dt><dd>${m.IDFP}</dd><dt>IDFN</dt><dd>${m.IDFN}</dd></dl>`}
+  draw()})();
+
+/* ================= D builder ================= */
+(function(){const F={robot:[["q","float",0.6,"nhiễu quá trình: σa = q·h"],["r","float",0.06,"nhiễu đo: σ = r·h"],["assoc","str","hungarian","cách gán",["hungarian","greedy"]],["min_iou","float",0.2,"gate IoU tầng 1"],["byte","bool",true,"ghép tầng 2 (ByteTrack)"],["high","float",0.6,"ngưỡng điểm cao"],["low","float",0.1,"ngưỡng điểm thấp"],["new_thresh","float",0.7,"điểm tối thiểu để mở track"],["appearance","bool",false,"trộn ngoại hình (TODO 7)"],["cmc","bool",false,"bù chuyển động camera (TODO 8)"],["n_init","int",3,"số lần ghép để confirmed"],["max_age","int",30,"khung chờ trước khi xoá"],["output_coast","int",0,"xuất cả track đang coast tối đa N khung"],["reid_memory","int",0,"BONUS: nhớ track đã xoá N khung (cần appearance)"],["reid_dist","float",0.15,"BONUS: ngưỡng 1 − cos để lấy lại ID"]],
+    av:[["sigma_a","float",1.0,"nhiễu quá trình (m/s²)"],["r_scale","float",1.0,"nhân độ lệch chuẩn của R"],["cost","str","mahalanobis","loại cost",["mahalanobis","euclid"]],["euclid_gate","float",2.0,"gate (m) khi cost = euclid"],["gate","float",9.21,"gate χ² tầng 1 (99 %, 2 bậc)"],["assoc","str","hungarian","cách gán",["hungarian","greedy"]],["byte","bool",true,"ghép tầng 2 (ByteTrack)"],["high","float",0.5,"ngưỡng điểm cao"],["low","float",0.1,"ngưỡng điểm thấp"],["new_thresh","float",0.6,"điểm tối thiểu để mở track"],["oru","bool",false,"BONUS: observation-centric re-update"],["n_init","int",3,"số lần ghép để confirmed"],["max_age","int",10,"bước chờ trước khi xoá"],["output_coast","int",0,"xuất cả track đang coast tối đa N bước"]]};
+  const IDEAS={both:["Sau khi đã có thành phần X, tham số Y chọn ở A còn tối ưu không? (Q chọn khi chưa có X đang phải \"gánh\" cái gì?)","<code>output_coast</code>: xuất cả track đang dự đoán, đổi Recall lấy Precision.","<code>new_thresh</code>, <code>high</code>, <code>low</code>: ngưỡng điểm của ByteTrack."],
+    av:["<code>cost: \"euclid\"</code> với <code>euclid_gate</code> khác nhau, so với Mahalanobis khi R đã chỉnh đúng và khi chưa.","Bonus: <code>oru: true</code> (cần làm <code>oru_reupdate</code>)."],robot:["<code>min_iou</code> thấp hơn khi người đi nhanh ở gần camera.","Bonus: <code>reid_memory</code> (cần <code>appearance: true</code> và <code>reid_lookup</code>)."]};
+  let keys=store.get("dkeys",{robot:["max_age"],av:["max_age"]}),vals=store.get("dvals",{});
+  function fld(k){return F[S.br].find(f=>f[0]===k)}
+  function render(){const list=F[S.br];keys[S.br]=(keys[S.br]||[]).filter(k=>fld(k));if(!keys[S.br].length)keys[S.br]=["max_age"];const ks=keys[S.br];
+    $("#dKeys").innerHTML="";list.forEach(f=>{const b=h(`<button class="chip${ks.includes(f[0])?" on":""}" type="button">${f[0]}<small>${f[1]}</small></button>`);b.onclick=()=>{
+      if(ks.includes(f[0])){if(ks.length>1)ks.splice(ks.indexOf(f[0]),1)}else{if(ks.length>=2)ks.shift();ks.push(f[0])}store.set("dkeys",keys);render()};$("#dKeys").appendChild(b)});
+    const main=fld(ks[ks.length-1]);$("#dKeyInfo").innerHTML=ks.map(k=>{const f=fld(k);return`<div><code>${f[0]}</code> · ${f[1]} · mặc định trong tracker.py <code>${JSON.stringify(f[2])}</code><br><span class="muted">${f[3]}${f[4]?" · nhận: "+f[4].join(", "):""}</span></div>`}).join("<hr style='border:0;border-top:1px solid var(--line);margin:.4em 0'>");
+    const vi=$("#dVal");vi.placeholder=ks.map(k=>k+"=…").join("  ");
+    const cur=ks.map(k=>vals[S.br+":"+k]??String(fld(k)[2]));if(document.activeElement!==vi)vi.value=ks.length===1?cur[0]:ks.map((k,i)=>k+"="+cur[i]).join(", ");check()}
+  function parseVals(){const ks=keys[S.br],raw=$("#dVal").value.trim();if(ks.length===1)return{[ks[0]]:raw};const o={};raw.split(/[,;]\s*/).forEach(p=>{const m=p.match(/^\s*([a-z_]+)\s*=\s*(.+?)\s*$/);if(m)o[m[1]]=m[2]});ks.forEach(k=>{if(!(k in o))o[k]=""});return o}
+  function check(){const ks=keys[S.br],pv=parseVals(),msgs=[],ov={};let bad=false;
+    ks.forEach(k=>{const f=fld(k),s=(pv[k]??"").trim();vals[S.br+":"+k]=s;let v;
+      if(f[1]==="bool"){if(s!=="true"&&s!=="false"){msgs.push(["e",`${k} phải cùng kiểu với mặc định (bool, ví dụ ${f[2]}), nhận ${s||"(trống)"}. Viết true hoặc false.`]);bad=true;return}v=s==="true"}
+      else if(f[1]==="int"){if(!/^\d+$/.test(s)){msgs.push(["e",`${k} phải cùng kiểu với mặc định (int, ví dụ ${f[2]}), nhận ${s||"(trống)"}. Số nguyên ≥ 0, không có dấu chấm.`]);bad=true;return}v=parseInt(s,10)}
+      else if(f[1]==="float"){if(!/^\d+(\.\d+)?$/.test(s)){msgs.push(["e",`${k} phải là số hữu hạn ≥ 0 (float, ví dụ ${f[2]}), nhận ${s||"(trống)"}.`]);bad=true;return}v=parseFloat(s)}
+      else{const t=s.replace(/^"|"$/g,"");if(!f[4].includes(t)){msgs.push(["e",`${k} chỉ nhận (${f[4].map(x=>"'"+x+"'").join(", ")}), nhận ${s||"(trống)"}.`]);bad=true;return}v=t}
+      ov[k]=v;if(v===f[2])msgs.push(["w",`${k} = ${JSON.stringify(v)} bằng mặc định của tracker.py. Gốc của D là cấu hình chọn ở C: kiểm xem C đã đặt khoá này chưa.`])});
+    store.set("dvals",vals);
+    const g=k=>k in ov?ov[k]:null;
+    if(g("high")!=null&&g("high")>1||g("low")!=null&&g("low")>1||g("new_thresh")!=null&&g("new_thresh")>1||g("min_iou")!=null&&g("min_iou")>1)msgs.push(["w","Điểm và IoU nằm trong [0, 1]: giá trị > 1 tắt hẳn phần đó."]);
+    if(g("low")!=null&&g("low")>=fld("high")[2]&&!ks.includes("high"))msgs.push(["w",`low ≥ high mặc định: tầng 2 của ByteTrack không còn detection nào.`]);
+    if(g("reid_memory")>0&&!ks.includes("appearance"))msgs.push(["w","reid_memory cần appearance = true (khoá phụ hợp lệ). Thêm khoá appearance."]);
+    if(g("oru")===true||g("reid_memory")>0)msgs.push(["w","Khoá bonus: nếu hàm bonus chưa làm, D sẽ dừng với NotImplementedError."]);
+    if(ks.includes("euclid_gate")&&!ks.includes("cost"))msgs.push(["w","euclid_gate chỉ có tác dụng khi cost = euclid. Cấu hình C của bạn đang dùng cost nào?"]);
+    if(ks.length>1)msgs.push(["w","Hai khoá: D chấm \"đúng một thay đổi chính\". Khoá thứ hai chỉ hợp lệ khi cần để bật khoá chính (appearance cho reid_memory, cost cho euclid_gate)."]);
+    const lab=$("#dLab").value.trim();if(!/^[A-Za-z0-9_-]{1,32}$/.test(lab)||lab==="C-chosen"){msgs.push(["e","--label cần 1–32 ký tự chữ, số, '-' hoặc '_' (khác 'C-chosen'), ví dụ --label q-thap"]);bad=true}
+    if(!bad&&!msgs.some(m=>m[0]==="w"))msgs.push(["o","Hợp lệ theo đúng luật của runner (read_overrides)."]);else if(!bad)msgs.unshift(["o","Runner sẽ nhận tệp này. Đọc các lưu ý:"]);
+    $("#dMsg").innerHTML=msgs.map(([c,t])=>`<div class="${c}">${c==="e"?"✗":c==="w"?"!":"✓"} ${esc(t)}</div>`).join("");
+    const json=JSON.stringify(ov,null,2),file=`configs/${/^[A-Za-z0-9_-]{1,32}$/.test(lab)?lab:"my"}.json`,L=/^[A-Za-z0-9_-]{1,32}$/.test(lab)?lab:"…";
+    const mk=S.os==="unix"?`$ cat > ${file} <<'EOF'\n${esc(json)}\nEOF`:S.os==="ps"?`$ Set-Content -Encoding utf8 ${file.replace("/","\\")} '${esc(JSON.stringify(ov))}'`:`<span class="d"># CMD: tạo ${file.replace("/","\\")} bằng trình soạn thảo, nội dung:</span>\n${esc(json)}`;
+    setTerm($("#dCmd"),bad?`<span class="r"># sửa dòng ✗ bên trái trước</span>`:`<span class="d"># trong src/${S.br}/</span>\n${mk}\n$ python run_lab.py predict D --mssv <i class="ms">${M()}</i> --text '…'   <span class="d"># một lần, trước lần thử đầu</span>\n$ python run_lab.py D --mssv <i class="ms">${M()}</i> --config ${file} --label ${L}\n<span class="d"># chọn xong nhãn trên tuning, rồi chạy eval MỘT lần:</span>\n$ python run_lab.py D --final --mssv <i class="ms">${M()}</i> --label ${L}`);
+    $("#dIdeas").innerHTML=IDEAS.both.concat(IDEAS[S.br]).map(t=>`<li>${t}</li>`).join("")}
+  $("#dVal").addEventListener("input",check);$("#dLab").addEventListener("input",check);onState(render)})();
+
+/* ================= report ================= */
+(function(){const RUB=[["1 · TODO qua test",30,"x",{robot:"8 TODO × 3.75. Một TODO được điểm khi mọi test <code>-k todoN</code> qua.",av:"7 TODO: TODO 1–6 mỗi cái 4, TODO 7 được 6. Một TODO được điểm khi mọi test <code>-k todoN</code> qua."},"<code>python -m pytest -q tests</code>, verifier mục 1"],
+    ["2 · A, B, C",15,"s3",{both:"Mỗi thí nghiệm 5: dự đoán trước (≥ 40 ký tự, có cơ chế), kết quả máy sinh, và báo cáo đối chiếu dự đoán với số."},"<code>results.json</code>, <code>runs.csv</code>, báo cáo"],
+    ["3 · D (mở)",15,"s4",{both:"5: giả thuyết rõ, ghi trước. 5: đúng một thay đổi chính, thử trên tuning, rồi <code>D --final</code> một lần, báo eval cả normal và dense. 5: kết luận trung thực, có cơ chế, dùng diagnose hoặc trình xem làm bằng chứng. Không cải thiện vẫn đủ điểm nếu lý giải đúng."},"<code>results/D.csv</code>, báo cáo"],
+    ["4 · Báo cáo",30,"s5",{both:"Bộ lọc 8 · Liên kết 8 · Lỗi còn lại 8 · Metric 6 (xem cột giữa)."},"<code>report/individual/&lt;MSSV&gt;_&lt;HoTen&gt;.md</code>"],
+    ["5 · Tái lập",10,"s0",{both:"<code>python verify.py --mssv MSSV --rerun</code> không còn FAIL. WARN ngưỡng không trừ điểm ở mục này."},"đầu ra verifier"]];
+  let sel=3;function rub(){const host=$("#rub");host.innerHTML="";RUB.forEach((r,i)=>{const b=h(`<button type="button" style="flex:${r[1]};background:var(--${r[2]})">${r[1]}<br><span style="font-weight:500">${r[0].split("·")[1]}</span></button>`);b.classList.toggle("on",i===sel);b.onclick=()=>{sel=i;rub()};host.appendChild(b)});
+    const r=RUB[sel];$("#rubInfo").innerHTML=`<span class="lbl" style="color:var(--${r[2]})">${r[0]} · ${r[1]} điểm</span><p class="small">${r[3][S.br]||r[3].both}</p><p class="small muted">Bằng chứng: ${r[4]}</p><p class="small muted" style="margin-top:.6em">Bonus tối đa +10, điểm cuối ≤ 100. <b>Trần 60</b> khi số không khớp bản chạy lại, chọn cấu hình trên eval, dự đoán ghi sau hoặc bị sửa tay, hoặc sửa tệp given.</p>`}
+  const SEC=br=>[["1","TODO",null,"dòng cuối pytest; TODO khó nhất và lỗi đầu tiên bạn mắc (điểm ở mục 1 rubric)"],["2","Bộ lọc · A","8","Q, R chọn thế nào? NIS (cặp đã ghép) so với "+(br==="av"?"2":"4")+"; hai ô cùng tỉ lệ q / r: HOTA và NIS có đổi, vì sao?"],
+    ["3","Liên kết · B","8","bậc tăng HOTA nhiều nhất (eval) và cơ chế; Hungarian − greedy bao nhiêu, vì sao chỉ chừng đó; dense có đổi kết luận?"],["4","Vòng đời · C",null,"cấu hình chọn; FP và IDSW so với mặc định (eval); đánh đổi"],
+    ["5","Lỗi còn lại","8","bảng diagnose ("+(br==="av"?"swap_0gap / gap_2_10 / gap_11plus / bike / pair_bikes / after_occlusion":"swap_0gap / gap_2_29 / reentry_30plus / while_turning / lookalike")+"); một sự kiện (seed, giây, ID cũ → mới) xem bằng trình xem; còn thiếu thông tin gì"],
+    ["6","Thí nghiệm D",null,"giả thuyết, các lần thử tuning, JSON, bảng C-chosen vs của bạn (tuning + eval, normal + dense), kết luận"],["7","Metric","6","một chỗ MOTA và IDF1 (hoặc HOTA) kể hai câu chuyện khác nhau, và vì sao"],["8","Bonus","+10",br==="av"?"oru_reupdate: đo, và vì sao giúp hoặc không (quãng bị che dài bao nhiêu bước?)":"reid_lookup: đo IDSW, IDF1, HOTA; soi hai người mặc giống nhau"]];
+  const CHK=["Họ tên, MSSV, nhánh, cách dùng AI","Dòng cuối của pytest","Dự đoán A, B, C, D chép nguyên văn từ results.json","Mỗi con số ghi metric, split, mật độ, cách tổng hợp","NIS của ô chọn so với số chiều phép đo","Hai ô cùng tỉ lệ q / r trên lưới A","Bảng B đủ mọi bậc, normal + dense (eval)","Hungarian − greedy: bao nhiêu, vì sao chỉ chừng đó","C: FP và IDSW so với mặc định","Bảng diagnose + một sự kiện cụ thể có seed, giây, ID","D: một thay đổi chính, --final một lần, normal + dense","Một chỗ MOTA và IDF1 / HOTA khác chuyện","Không còn <!-- điền --> nào"];
+  const host=$("#repChk");CHK.forEach((t,i)=>{const l=h(`<label class="check"><input type="checkbox" data-ck="rep-${i}"><span>${esc(t)}</span></label>`);host.appendChild(l);const x=$("input",l);x.checked=!!ck["rep-"+i];x.addEventListener("change",()=>{ck["rep-"+i]=x.checked;store.set("ck",ck);score();tocCounts()})});
+  function score(){const n=CHK.filter((_,i)=>ck["rep-"+i]).length;$("#repScore").textContent=n+"/"+CHK.length}
+  onState(()=>{rub();$("#repSecs").innerHTML=SEC(S.br).map(([n,t,p,q])=>`<div class="sec"><b>${n}</b><b>${t}</b><b class="pt">${p?p+(p.startsWith("+")?"":" đ"):""}</b><span class="q">${q||""}</span></div>`).join("");score()})})();
+
+/* ================= verify decoder ================= */
+(function(){const RULES=[
+  [/không thấy LOCKED\.sha256/,"Tệp kiểm tệp given đã mất.","Lấy lại <code>LOCKED.sha256</code> từ repo gốc (đừng tự tạo). Không xoá tệp này."],
+  [/LOCKED\.sha256 chỉ có/,"LOCKED.sha256 bị sửa.","Khôi phục từ repo gốc: <code>git checkout upstream/main -- LOCKED.sha256</code> hoặc tải lại tệp."],
+  [/tệp given bị sửa hoặc thiếu/,"Bạn (hoặc editor) đã sửa một tệp given.","Khôi phục từng tệp được liệt kê từ repo gốc. Chỉ viết giữa <code># >>> TODO n</code> và <code># <<< TODO n</code> trong solution.py. Sửa tệp given là trần 60. Kiểm cả xuống dòng: tệp text phải giữ LF."],
+  [/^pytest:/,"Còn test đỏ.","Chạy <code>python -m pytest -q tests</code>, rồi <code>-k todoN -x -vv</code> cho TODO đầu tiên còn đỏ."],
+  [/TODO chưa xong/,"Còn TODO chưa viết (vẫn raise NotImplementedError).","Viết các TODO được liệt kê; <code>run_lab.py check</code> phải ghi ok cho mọi TODO."],
+  [/thiếu results\.json/,"Chưa chạy thí nghiệm nào.","Chạy <code>predict A</code> rồi <code>A</code>, tương tự B, C."],
+  [/results\.json không khớp MSSV/,"results.json thuộc MSSV khác, hoặc bạn gõ sai MSSV.","Dùng đúng MSSV đã chạy. Nếu đã chạy nhầm MSSV từ đầu: xoá <code>results.json</code> và <code>results/</code>, làm lại theo đúng thứ tự predict → chạy."],
+  [/chưa chạy:/,"Thiếu thí nghiệm.","Chạy các thí nghiệm được liệt kê (mỗi cái cần predict trước)."],
+  [/results\/\w+\.csv có \d+ dòng, cần/,"Tệp CSV kết quả thiếu dòng hoặc bị sửa.","Đừng sửa tay CSV. Chạy lại thí nghiệm đó (runner được phép đánh số lần chạy)."],
+  [/danh sách cấu hình trong results\.json không khớp/,"results.json bị sửa tay.","Không sửa results.json. Chạy lại thí nghiệm để runner ghi lại."],
+  [/dự đoán \w thiếu, quá ngắn hoặc bị sửa tay/,"Dự đoán không hợp lệ.","Dự đoán phải ≥ 40 ký tự và đúng như runner ghi (mã băm khớp). Không sửa tay results.json. Trần 60 nếu sửa tay."],
+  [/không đứng trước lần chạy/,"Dự đoán ghi sau lần chạy đầu tiên.","Không sửa được bằng cách xoá dấu vết (đó là vi phạm nặng hơn). Ghi trung thực trong báo cáo. Đây là điều kiện trần 60."],
+  [/thiếu results\/runs\.csv/,"Mất nhật ký chạy.","runs.csv do runner sinh; nếu đã xoá, khôi phục từ git (commit trước đó)."],
+  [/runs\.csv không có lần chạy/,"runs.csv bị sửa hoặc thiếu.","Khôi phục từ git; không sửa tay."],
+  [/solution\.py đã đổi sau khi chạy/,"Bạn sửa solution.py sau khi chạy thí nghiệm.","Chạy <code>verify.py --rerun</code>: nếu số khớp thì ổn. Nếu không, chạy lại các thí nghiệm được liệt kê rồi cập nhật số trong báo cáo."],
+  [/chưa có thí nghiệm D/,"Chưa thử D lần nào.","Xem trang D: <code>predict D</code>, rồi <code>D --config … --label …</code>."],
+  [/D chưa chạy --final/,"D mới có tuning.","Chọn một nhãn, chạy <code>D --final --label …</code> đúng một lần."],
+  [/results\/D\.csv thiếu dòng/,"D.csv bị sửa.","Không sửa tay. Eval của D chỉ chạy một lần, nên giữ nguyên tệp do runner sinh (khôi phục từ git)."],
+  [/chưa chạy diagnose/,"Thiếu tệp diagnose cho báo cáo mục 5.","Chạy <code>run_lab.py diagnose --mssv …</code>."],
+  [/eval của cấu hình chọn ở/,"Chỉ số eval dưới ngưỡng khuyến nghị.","WARN này không trừ điểm tái lập. Giữ nguyên số máy sinh, giải thích trong báo cáo vì sao (diagnose giúp)."],
+  [/thiếu report\/individual/,"Chưa có báo cáo đúng tên.","Tên tệp phải là <code>report/individual/&lt;MSSV&gt;_&lt;HoTen&gt;.md</code>, cùng MSSV với --mssv."],
+  [/gần như trống/,"Báo cáo quá ngắn.","Điền các mục theo mẫu; xem trang Báo cáo."],
+  [/còn \d+ chỗ '<!-- điền -->'/,"Còn chỗ chưa điền trong báo cáo.","Thay mọi <code>&lt;!-- điền --&gt;</code> (mục 8 bonus: xoá nếu không làm)."],
+  [/không tái lập được/,"Số trong results.json không khớp bản chạy lại.","Thường do sửa solution.py sau khi chạy. Chạy lại thí nghiệm đó, rồi cập nhật mọi số trong báo cáo. Không khớp là điều kiện trần 60."],
+  [/lệch rất nhỏ khi chạy lại/,"Lệch rất nhỏ do khác máy hoặc thư viện số học.","Không cần sửa. Ghi platform (python, numpy, hệ điều hành) trong báo cáo."],
+  [/D không chạy lại được/,"Cấu hình D không chạy lại được.","Thường do khoá bonus chưa làm hoặc solution.py đổi. Đọc lỗi kèm theo."]];
+  const SAMPLE=`Day 23 · verify · nhánh robot · MSSV 20241234
+1. Code
+  OK    tệp given (runner, tracker, mô phỏng, test, metric) khớp bản gốc
+  OK    pytest: … passed
+  OK    8 TODO gọi được
+2. Kết quả
+  OK    MSSV và seed khớp
+  OK    đủ thí nghiệm A, B, C
+  OK    dự đoán A ghi trước lần chạy đầu (1 lần chạy)
+  FAIL  dự đoán C không đứng trước lần chạy C đầu tiên trong runs.csv
+  WARN  solution.py đã đổi sau khi chạy A: dùng --rerun để chứng minh số vẫn khớp
+  WARN  D chưa chạy --final (eval một lần cho thay đổi bạn chọn)
+3. Ngưỡng (WARN, không phải FAIL)
+  WARN  IDF1 eval của cấu hình chọn ở C = … (ngưỡng >= …)
+4. Báo cáo
+  WARN  báo cáo còn 6 chỗ '<!-- điền -->'
+5. Chạy lại (tái lập)
+  FAIL  A không tái lập được: q 0.6 · r 0.06 HOTA: nộp … ≠ chạy lại … (+3 chỗ khác)
+
+Kết quả: 2 FAIL · 4 WARN · 6 OK`;
+  function decode(){const raw=$("#vfIn").value;const out=$("#vfOut");if(!raw.trim()){out.innerHTML=`<p class="small muted">Dán đầu ra, hoặc bấm "ví dụ đầu ra". Thứ tự sửa: <b>FAIL</b> trước (mục 1 Code → 2 Kết quả → 5 Tái lập), rồi viết báo cáo, rồi chạy lại verify.</p>`;return}
+    const items=[];let f=0,w=0,o=0;raw.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(OK|WARN|FAIL)\s+(.*)$/);if(!m)return;const[,sev,msg]=m;if(sev==="OK"){o++;return}sev==="FAIL"?f++:w++;
+      const r=RULES.find(([re])=>re.test(msg));items.push({sev,msg,t:r?r[1]:"Dòng lạ.",d:r?r[2]:"Đọc kỹ thông báo; nếu không rõ, hỏi Coach kèm toàn bộ đầu ra."})});
+    items.sort((a,b)=>(a.sev==="FAIL"?0:1)-(b.sev==="FAIL"?0:1));
+    out.innerHTML=`<div class="stats" style="margin-bottom:.4em"><div class="stat" style="--c:var(--bad)"><b>${f}</b><span>FAIL · phải sửa</span></div><div class="stat" style="--c:var(--warn)"><b>${w}</b><span>WARN · giải thích</span></div><div class="stat" style="--c:var(--ok)"><b>${o}</b><span>OK</span></div></div>`+
+      items.map(i=>`<div class="vl ${i.sev}"><span class="src">${i.sev} · ${esc(i.msg)}</span><b>${i.t}</b> <span class="small">${i.d}</span></div>`).join("")+(f===0&&o>0?`<p class="verdict ok">0 FAIL: mục Tái lập đạt nếu đây là kết quả của <code>--rerun</code>.</p>`:"")}
+  $("#vfIn").addEventListener("input",decode);$("#vfSample").onclick=()=>{$("#vfIn").value=SAMPLE;decode()};$("#vfClear").onclick=()=>{$("#vfIn").value="";decode()};decode()})();
+
+/* ================= submit ================= */
+(function(){seg($("#snLvl"),[["L3","L3"],["L4","L4"]],S.lvl,k=>{S.lvl=k;store.set("lvl",k);refresh()});
+  const nm=$("#snName");nm.value=store.get("name","");nm.addEventListener("input",()=>{store.set("name",nm.value);render()});
+  const clean=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").split(/[^A-Za-z0-9]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join("");
+  function render(){const n=clean(nm.value)||"HoVaTen";$("#snRepo").textContent=`K5-${S.lvl}-Track4-DAY23-${n}-${M()}-${S.br.toUpperCase()}`;$("#snRep").textContent=`report/individual/${M()}_${n}.md`;
+    const pkg=S.br==="av"?"av_lab":"robot_lab";const files=[`${pkg}/solution.py`,"results.json","results/A.csv · B.csv · C.csv","results/D_tuning.csv · D.csv","results/runs.csv","results/diagnose_tuning.csv","results/diagnose_tuning_events.csv","configs/<tệp D của bạn>.json"];
+    $("#snFiles").innerHTML=files.map((f,i)=>`<label class="check"><input type="checkbox" data-ck="file-${S.br}-${i}"${ck["file-"+S.br+"-"+i]?" checked":""}><span><code style="white-space:normal">${esc(f)}</code></span></label>`).join("")+`<p class="small muted" style="margin:.4em 0 0">Không commit <code>results/view_*.html</code> (nặng vài MB). Ảnh cho báo cáo: <code>report/individual/img/</code>, mỗi ảnh &lt; 500 KB.</p>`;
+    $$("#snFiles input").forEach(x=>x.onchange=()=>{ck[x.dataset.ck]=x.checked;store.set("ck",ck);tocCounts();clockTick()})}
+  onState(render)})();
+$("#swapBr").onclick=()=>setBr(S.br==="av"?"robot":"av");
+
+/* ================= boot ================= */
+refresh();tocCounts();clockTick();
+const start=Math.max(0,boards.findIndex(b=>"#"+b.id===location.hash));
+if(narrow.matches){boards.forEach(b=>b.classList.add("on"));mark(start);if(start>0)setTimeout(()=>boards[start].scrollIntoView({block:"start"}),60)}else show(start,false);
+window.addEventListener("hashchange",()=>{const i=boards.findIndex(b=>"#"+b.id===location.hash);if(i>=0&&i!==cur)show(i,false)});
+})();
+</script>
+</body>
+</html>

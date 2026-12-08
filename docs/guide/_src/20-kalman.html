@@ -1,0 +1,90 @@
+<!-- ======================= KALMAN ======================= -->
+<section class="board" id="kf1d" data-sec="s1" data-group="Kalman filter" data-title="Kalman 1-D: tin ai hơn?" style="--c:var(--x);--ct:var(--xt)">
+  <div class="head"><div><div class="kick"><b>03</b>Trực giác cho TODO 1–2</div>
+    <h2>Dự đoán thì mờ dần. Phép đo thì nhiễu. Kalman trộn hai bên theo độ chắc chắn.</h2>
+    <p class="lede">Bạn đoán bạn mình đang đi bộ tới cổng (dự đoán, càng lâu không gặp càng mờ). Tin nhắn GPS báo "tao ở cổng" nhưng lệch vài mét (phép đo). Tin bên nào chắc hơn thì nghiêng về bên đó.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="wfig" style="flex:1.15"><svg id="k1Top" viewBox="0 0 760 250" role="img" aria-label="Ba phân phối: dự đoán, phép đo, kết quả"></svg></div>
+      <div class="wfig" style="flex:1"><svg id="k1Bot" viewBox="0 0 760 220" role="img" aria-label="Chuỗi thời gian: sự thật, phép đo, ước lượng"></svg></div>
+      <div class="legend"><span><i style="background:var(--g)"></i>sự thật</span><span><i style="background:var(--z)"></i>phép đo <b class="qz">z</b></span><span><i style="background:var(--x)"></i>ước lượng <b class="qx">x̂</b></span><span><i style="background:var(--p);opacity:.5"></i>±2σ từ <b class="qp">P</b></span><span><i style="background:var(--y)"></i>innovation <b class="qy">y</b></span><span><i style="background:var(--k)"></i>gain <b class="qk">K</b></span></div>
+    </div>
+    <div class="col">
+      <div class="btns"><button class="btn" id="k1Pred" type="button">① Predict</button><button class="btn" id="k1Upd" type="button">② Update</button><button class="btn ghost" id="k1Auto" type="button">▶ Tự chạy</button><button class="btn ghost" id="k1Reset" type="button">↺</button></div>
+      <div class="range" style="--c:var(--p)"><span>Q (nhiễu quá trình)</span><input id="k1Q" type="range" min="0" max="4" step="0.05" value="0.5"><output id="k1QO"></output></div>
+      <div class="range" style="--c:var(--z)"><span>R (nhiễu đo khai báo)</span><input id="k1R" type="range" min="0.1" max="9" step="0.1" value="1"><output id="k1RO"></output></div>
+      <div class="card" style="padding:calc(var(--u)*.7) calc(var(--u)*1)"><dl class="kv" id="k1Stats"></dl></div>
+      <div class="callout" id="k1Say"></div>
+      <p class="toy">sự thật đi +1 mỗi bước, phép đo lệch chuẩn thật = 1. Bước đầu là ví dụ trên lớp: dự đoán 10 (phương sai 4), đo 12 (phương sai 1).</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="todo12" data-sec="s1" data-group="Kalman filter" data-title="TODO 1–2 · kf_predict, kf_update" data-at="10" style="--c:var(--x);--ct:var(--xt)">
+  <style>
+    #todo12 .blk{display:grid;gap:2px;font:700 calc(var(--u)*.92)/1 var(--f-mono);text-align:center}
+    #todo12 .blk span{padding:.45em .2em;border-radius:.25em;background:var(--tint)}
+    #todo12 .blk span.i{background:var(--xt);color:var(--x)}
+    #todo12 .blk span.d{background:var(--pt);color:var(--p)}
+    #todo12 .eq{font:calc(var(--u)*1.02)/1.65 var(--f-mono)}
+  </style>
+  <div class="head"><div><div class="kick"><b>04</b>TODO 1–2<span class="clk">0:10 → 0:40 · 30′</span></div>
+    <h2>Hai hàm, một mô hình vận tốc không đổi (CV), số chiều bất kỳ.</h2></div></div>
+  <div class="body c3">
+    <div class="col">
+      <div class="card"><span class="lbl">TODO 1 · kf_predict</span><code style="display:block;white-space:normal;margin-bottom:.4em">kf_predict(x, P, dt, sigma_a) → (x_pred, P_pred)</code>
+        <div class="eq"><b class="qx">x'</b> = F <b class="qx">x</b><br><b class="qp">P'</b> = F <b class="qp">P</b> Fᵀ + Q,&nbsp; Q = G·diag(σa²)·Gᵀ</div>
+        <div style="display:grid;grid-template-columns:auto 1fr auto 1fr;gap:.6em;align-items:center;margin-top:.5em" class="small">
+          <b>F</b><div class="blk" style="grid-template-columns:1fr 1fr"><span class="i">I</span><span class="d">dt·I</span><span>0</span><span class="i">I</span></div>
+          <b>G</b><div class="blk" style="grid-template-columns:1fr"><span class="d">dt²/2·I</span><span class="d">dt·I</span></div>
+        </div>
+        <p class="small muted" style="margin-top:.5em">Mỗi ô là một khối n × n, với n = số đại lượng vị trí (<span class="ab">AV: n = 2, x có 4 phần tử</span><span class="rb">Robot: n = 4, x có 8 phần tử</span>). Test gọi cả n = 1.</p>
+      </div>
+      <div class="card"><span class="lbl">TODO 2 · kf_update</span><code style="display:block;white-space:normal;margin-bottom:.4em">kf_update(x, P, z, R, H) → (x_new, P_new, nis)</code>
+        <div class="eq"><b class="qy">y</b> = <b class="qz">z</b> − H<b class="qx">x</b> &nbsp;&nbsp; S = H<b class="qp">P</b>Hᵀ + R<br><b class="qk">K</b> = <b class="qp">P</b>Hᵀ S⁻¹ &nbsp;&nbsp; <b class="qx">x'</b> = <b class="qx">x</b> + <b class="qk">K</b><b class="qy">y</b><br><b class="qp">P'</b> = (I − <b class="qk">K</b>H)<b class="qp">P</b>(I − <b class="qk">K</b>H)ᵀ + <b class="qk">K</b>R<b class="qk">K</b>ᵀ<br>NIS = <b class="qy">y</b>ᵀ S⁻¹ <b class="qy">y</b></div>
+        <p class="small muted" style="margin-top:.4em">Dạng Joseph luôn đối xứng, xác định dương. NIS là một số: trung bình ≈ số chiều của <b class="qz">z</b> (<span class="ab">2</span><span class="rb">4</span>) nếu bộ lọc trung thực.</p>
+      </div>
+    </div>
+    <div class="col">
+      <span class="lbl">Test nói gì (đọc tên là đoán được nó kiểm gì)</span>
+      <table class="mini" id="t12tests"></table>
+      <pre class="term" style="margin-top:auto">$ cd src/<i class="bdir">robot</i>
+$ python -m pytest -q tests -k "todo1 or todo2"
+$ python -m pytest -q tests -k todo2 -x -vv   <span class="d"># xem chi tiết test đỏ đầu tiên</span></pre>
+    </div>
+    <div class="col">
+      <details class="hint" open><summary>Bí? Thử thế này · TODO 1</summary><div><ol class="small">
+        <li>Lấy <code>n = len(x) // 2</code>; đừng viết cứng 2 hay 4.</li>
+        <li><code>sigma_a</code> có thể là một số hoặc mảng độ dài n. Đưa nó về mảng n phần tử trước khi dựng diag(σa²).</li>
+        <li>Đừng sửa <code>x</code>, <code>P</code> đầu vào: một test kiểm đúng điều này. Gán vào lát cắt của mảng đầu vào là sửa nó.</li>
+        <li>Tự tính tay Q cho n = 1, dt = 1, σa = 1 rồi so với hàm của bạn.</li></ol></div></details>
+      <details class="hint"><summary>Bí? Thử thế này · TODO 2</summary><div><ol class="small">
+        <li>In shape: <b class="qy">y</b> có số chiều của <b class="qz">z</b>; S vuông cỡ len(z); <b class="qk">K</b> có (len(x), len(z)).</li>
+        <li>Chỉ đo vị trí mà vận tốc vẫn phải đổi sau update: nhờ phần chéo của <b class="qp">P</b>. Vận tốc đứng yên → xem lại <b class="qk">K</b>.</li>
+        <li>Viết đúng dạng Joseph dài; dạng rút gọn dễ mất đối xứng do sai số float.</li>
+        <li>NIS trả về <code>float</code>, không phải mảng 1 × 1.</li></ol></div></details>
+      <div class="callout"><b class="k">Tự kiểm (CHECKPOINTS)</b><span class="small">Dự đoán 10 (phương sai 4), đo 12 (phương sai 1) → 11.6. Vì sao gần phép đo hơn? Vì sao phương sai sau update (0.8) nhỏ hơn cả hai bên? Thử lại ở <a href="#kf1d" data-go="kf1d">trang trước</a>.</span></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="todo12-1"><span><code>-k todo1</code> xanh</span></label><label class="check"><input type="checkbox" data-ck="todo12-2"><span><code>-k todo2</code> xanh</span></label><label class="check"><input type="checkbox" data-ck="todo12-3"><span>Trả lời được câu tự kiểm trong một câu</span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="kf2d" data-sec="s1" data-group="Kalman filter" data-title="Khi phép đo biến mất" style="--c:var(--x);--ct:var(--xt)">
+  <div class="head"><div><div class="kick"><b>05</b>TODO 1 · và max_age ở thí nghiệm C</div>
+    <h2>Bị che: chỉ còn predict, ellipse <span class="qp">P</span> phình ra. Hiện lại thì còn nhận ra không?</h2></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="wfig"><svg id="k2Fig" viewBox="0 0 1000 560" role="img" aria-label="Track 2D với ellipse độ bất định và một quãng bị che"></svg></div>
+      <div class="legend"><span><i style="background:var(--g)"></i>đường thật</span><span><i style="background:var(--z)"></i>phép đo</span><span><i style="background:var(--x)"></i>track ID cũ</span><span><i style="background:var(--y)"></i>track ID mới</span><span><i style="background:var(--p);opacity:.6"></i>ellipse 2σ của <b class="qp">P</b></span><span><i style="background:var(--cst)"></i>gate χ² 99 % lúc hiện lại</span></div>
+    </div>
+    <div class="col">
+      <div style="display:flex;gap:.6em;flex-wrap:wrap;align-items:center"><div class="seg" id="k2Scn"></div><div class="seg" id="k2Gap"></div></div>
+      <div class="range" style="--c:var(--p)"><span>σa (gia tốc)</span><input id="k2Sa" type="range" min="0" max="4" step="1" value="2"><output id="k2SaO"></output></div>
+      <div class="range" style="--c:var(--g)"><span>max_age (bước)</span><input id="k2Age" type="range" min="1" max="40" step="1" value="10"><output id="k2AgeO"></output></div>
+      <div class="range"><span>bước</span><input id="k2T" type="range" min="0" max="60" step="1" value="0"><output id="k2TO"></output></div>
+      <div class="btns"><button class="btn" id="k2Play" type="button">▶ Chạy</button><button class="btn ghost" id="k2End" type="button">⇥ Tới lúc hiện lại</button></div>
+      <div class="card" id="k2Out" style="flex:1"></div>
+      <p class="toy">một vật, đơn vị tuỳ ý, phép đo lệch chuẩn 0.8. Không phải kịch bản của lab.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,5 @@
+# Locked text files are hashed with LF endings (verify.py normalises CRLF too, belt and braces).
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.gif binary

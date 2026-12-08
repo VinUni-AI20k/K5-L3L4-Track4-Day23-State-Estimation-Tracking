@@ -1,0 +1,110 @@
+<!-- ======================= PHÂN TÍCH ======================= -->
+<section class="board" id="diagnose" data-sec="s4" data-group="Phân tích" data-title="diagnose · ID đổi vì đâu" data-at="125" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>#diagnose textarea{height:calc(var(--u)*5.2);font-family:var(--f-mono);font-size:calc(var(--u)*.92)}</style>
+  <div class="head"><div><div class="kick"><b>16</b>Phân tích<span class="clk">2:05 → 2:15 · cùng trình xem</span></div>
+    <h2>Mỗi lần một vật đổi ID được xếp theo khoảng mất dấu, cộng vài cờ ngữ cảnh.</h2>
+    <p class="lede">Bảng tổng cho biết <i>loại</i> lỗi nào nhiều; tệp sự kiện cho biết <i>chỗ nào</i> để mở trong trình xem.</p></div></div>
+  <div class="body c2">
+    <div class="col">
+      <div class="wfig" style="flex:1.1"><svg id="dgFig" viewBox="0 0 760 300" role="img" aria-label="Các nhóm khoảng mất dấu"></svg></div>
+      <div class="card small"><span class="lbl">Đọc thế nào</span>
+        <ul class="t rb"><li><code>swap_0gap</code>: đổi ngay, không mất khung nào; thường là hai người cắt nhau.</li><li><code>gap_2_29</code>: bị che ngắn (dưới 3 s).</li><li><code>reentry_30plus</code>: mất từ 3 s trở lên, thường là ra khỏi khung khi robot quay rồi quay lại.</li><li>Cờ đếm riêng, có thể trùng nhau: <code>while_turning</code>, <code>lookalike</code> (người mặc giống nhau).</li></ul>
+        <ul class="t ab"><li><code>swap_0gap</code>: đổi ngay; <code>gap_2_10</code>: mất 2–10 bước; <code>gap_11plus</code>: mất trên 1 s.</li><li>Theo loại vật: <code>bike</code>, <code>car_bus</code>.</li><li>Cờ đếm riêng, có thể trùng: <code>pair_bikes</code> (cặp xe máy song song), <code>after_occlusion</code> (vừa bị che ≥ 50 %).</li></ul>
+        <p class="muted" style="margin:.3em 0 0">Đây là công cụ chẩn đoán: tổng có thể lệch cột IDSW một chút.</p></div>
+    </div>
+    <div class="col">
+      <pre class="term">$ python run_lab.py diagnose --mssv <i class="ms">MSSV</i>
+<span class="d"># → results/diagnose_tuning.csv và results/diagnose_tuning_events.csv</span></pre>
+      <div class="callout warn"><b class="k">Cấu hình nào được chẩn đoán?</b><span class="small"><code>diagnose</code> và <code>view</code> dùng cấu hình mới nhất theo thứ tự: D --final → lần thử D gần nhất → C → B → A. Chạy <code>diagnose</code> <b>sau C, trước khi thử D</b> nếu muốn chẩn đoán cấu hình C (dòng in ra ghi rõ "cấu hình …").</span></div>
+      <span class="lbl">Dán một dòng của diagnose_tuning_events.csv</span>
+      <textarea class="txt" id="dgLine" spellcheck="false"></textarea>
+      <div class="card" id="dgOut" style="flex:1"></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="diag-1"><span>Có <code>results/diagnose_tuning.csv</code> và tệp sự kiện</span></label><label class="check"><input type="checkbox" data-ck="diag-2"><span>Chọn một sự kiện cụ thể cho báo cáo mục 5</span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="view" data-sec="s4" data-group="Phân tích" data-title="Trình xem view_*.html" data-at="125" style="--c:var(--s4);--ct:var(--s4t)">
+  <div class="head"><div><div class="kick"><b>17</b>Phân tích</div>
+    <h2>Mở đúng seed, tua tới đúng giây, nhìn tận mắt lần đổi ID.</h2></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="grow1" style="position:relative"><img class="shot rb" src="assets/robot-view.jpg" alt="Trình xem nhánh Robot"><img class="shot ab" src="assets/av-view.jpg" alt="Trình xem AI20K-AV-SIM"></div>
+      <div class="card small rb"><b>Trái:</b> ảnh camera. Nét đứt = sự thật, khung cam = detection (đậm = điểm cao), khung màu = track, màu theo ID, nhãn <code>#id</code>. <b>Phải:</b> bản đồ từ trên xuống: cột, người, robot và nón tầm nhìn. Dòng trên cùng: giây, khung, yaw rate, số track, số người trong khung. <kbd>←</kbd> <kbd>→</kbd> từng khung, <kbd>Space</kbd> chạy / dừng.</div>
+      <div class="card small ab">Trình xem 3D của AI20K-AV-SIM, chạy offline. Kéo để xoay, chuột phải để dời, cuộn để zoom, bấm đúp để bay tới một vật. Góc nhìn <b>Top / Chase / Cockpit / Orbit</b>. Bảng <b>Layers</b>: LiDAR, box của track, đường sai số. Dưới cùng: biểu đồ sai số vị trí, sai số vận tốc, NIS, tốc độ, và thanh thời gian.</div>
+    </div>
+    <div class="col">
+      <span class="lbl">Seed tuning của bạn → --index</span>
+      <div id="vwSeeds"></div>
+      <pre class="term" id="vwCmd"></pre>
+      <ul class="t small" style="margin:0">
+        <li><code>--index</code> là <b>vị trí</b> của seed trong danh sách tuning (0–3), không phải số seed.</li>
+        <li><code>view</code> chỉ dùng seed tuning; thêm <code>--density dense</code> để xem cảnh đông.</li>
+        <li>Tệp <code>results/view_*.html</code> nặng vài MB: <b>không commit</b> (đã có trong <code>.gitignore</code>).</li>
+        <li>Ảnh chụp cho báo cáo: <code>report/individual/img/</code>, mỗi ảnh dưới 500 KB.</li></ul>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="view-1"><span>Mở trình xem đúng seed của sự kiện đã chọn</span></label><label class="check"><input type="checkbox" data-ck="view-2"><span>Chụp một ảnh cho báo cáo mục 5 (tuỳ chọn)</span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="metrics" data-sec="s4" data-group="Phân tích" data-title="MOTA, IDF1, HOTA khác nhau ở đâu" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>
+    #metrics .mrow{display:grid;grid-template-columns:5.5em 1fr 4em;gap:.6em;align-items:center;font-size:calc(var(--u)*1.02)}
+    #metrics .mbar{height:calc(var(--u)*1.25);background:var(--tint);border-radius:99px;overflow:hidden;position:relative}
+    #metrics .mbar i{display:block;height:100%;border-radius:99px;transition:width .35s}
+    #metrics .mbar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink3);text-decoration:none}
+  </style>
+  <div class="head"><div><div class="kick"><b>18</b>Metric · báo cáo mục 7</div>
+    <h2>Bật từng lỗi, xem metric nào kêu to nhất.</h2>
+    <p class="lede">Hai người đi suốt 20 khung, một người vào từ khung 4. Bật lỗi bằng các nút; số dưới đây tính bằng đúng <code>metrics.py</code> của lab (cách TrackEval).</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="chips" id="mtTog"></div>
+      <div class="wfig"><svg id="mtFig" viewBox="0 0 860 300" role="img" aria-label="Dòng thời gian sự thật và track"></svg></div>
+      <div class="card tint small"><b>MOTA</b> = 1 − (FN + FP + IDSW) / GT: chủ yếu đo "thấy"; một lần đổi ID chỉ trừ 1. <b>IDF1</b>: ghép mỗi người với <i>một</i> ID cho cả chuỗi, rồi F1. <b>HOTA</b> = √(DetA · AssA), trung bình trên 19 ngưỡng α: cân bằng "thấy" và "nối đúng", và nhạy với độ khít vị trí.</div>
+    </div>
+    <div class="col">
+      <div class="card" id="mtBars" style="display:flex;flex-direction:column;gap:.5em"></div>
+      <div class="card" id="mtCnt"></div>
+      <div class="callout"><b class="k">Cho báo cáo</b><span class="small">Tìm trong số <b>của bạn</b> một chỗ MOTA và IDF1 (hoặc HOTA) kể hai chuyện khác nhau: ví dụ hai cấu hình gần bằng MOTA nhưng lệch IDF1. Giải thích bằng định nghĩa ở trên.</span></div>
+      <p class="toy">vạch xám trên thanh = giá trị khi không bật lỗi nào.</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="expD" data-sec="s3" data-group="Thí nghiệm mở" data-title="D · thí nghiệm của bạn" data-at="135" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #expD .keys{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.4)}
+    #expD .keys .chip small{opacity:.75;margin-left:.3em;font-family:var(--f-mono);font-size:.92em}
+    #expD .msgs div{font-size:calc(var(--u)*.95);margin:.15em 0}
+    #expD .msgs .e{color:var(--bad)}#expD .msgs .w{color:var(--warn)}#expD .msgs .o{color:var(--ok)}
+    #expD .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.5);font-size:calc(var(--u)*.95)}
+    #expD .flow div{border-radius:calc(var(--u)*.5);padding:.5em .7em;background:var(--tint)}
+    #expD .flow b{display:block;font-family:var(--f-mono);font-size:1em;color:var(--c)}
+  </style>
+  <div class="head"><div><div class="kick"><b>19</b>Thí nghiệm D (mở)<span class="clk">2:15 → 2:30 · 15′</span></div>
+    <h2>Một giả thuyết, một khoá. Thử trên tuning bao nhiêu lần cũng được. <code>--final</code> một lần.</h2></div></div>
+  <div class="body c112">
+    <div class="col">
+      <span class="lbl">1 · Chọn một khoá của Config</span>
+      <div class="keys" id="dKeys"></div>
+      <div class="card small" id="dKeyInfo"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6em">
+        <div class="field">giá trị<input type="text" id="dVal" class="txt" spellcheck="false"></div>
+        <div class="field">nhãn (--label)<input type="text" id="dLab" class="txt" value="thu-1" spellcheck="false" maxlength="40"></div>
+      </div>
+      <div class="msgs" id="dMsg"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">2 · Tệp cấu hình và lệnh</span>
+      <pre class="term" id="dCmd"></pre>
+      <div class="flow"><div><b>predict D</b>giả thuyết + cơ chế, trước lần thử đầu</div><div><b>D (tuning)</b>so với C-chosen, normal + dense; lặp tuỳ ý</div><div><b>D --final</b>eval, <u>một lần</u>, cho nhãn đã chọn</div></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Ý tưởng (chọn một, hoặc tự nghĩ)</span>
+      <ul class="t small" id="dIdeas" style="margin:0"></ul>
+      <div class="callout warn"><b class="k">Nhớ</b><span class="small">Giá trị gốc là cấu hình đã chọn ở <b>C</b> (xem <code>results.json → C.chosen_config</code>), không phải mặc định trong <code>tracker.py</code>. Không cải thiện vẫn đủ điểm nếu lý giải đúng.</span></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="expD-1"><span>Đã <code>predict D</code></span></label><label class="check"><input type="checkbox" data-ck="expD-2"><span>Ít nhất một lần thử tuning</span></label><label class="check"><input type="checkbox" data-ck="expD-3"><span><code>D --final</code> đúng một lần</span></label></div>
+    </div>
+  </div>
+</section>

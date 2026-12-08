@@ -1,0 +1,133 @@
+<!-- ======================= GHÉP CẶP ======================= -->
+<section class="board" id="gate" data-sec="s2" data-group="Ghép cặp" data-title="TODO 3 · cost và gate" data-at="40" style="--c:var(--cst);--ct:var(--cstt)">
+  <div class="head"><div><div class="kick"><b>06</b>TODO 3<span class="clk">0:40 → 0:55 · 15′</span></div>
+    <h2 class="ab">Gate Mahalanobis: "xa" được đo bằng độ bất định của chính track đó.</h2>
+    <h2 class="rb">Gate IoU: hai box phải chồng lên nhau đủ nhiều mới được ghép.</h2>
+    <p class="lede"><span class="ab">Kéo chấm phép đo (xanh ngọc). Hai track cùng vị trí dự đoán nhưng S khác nhau: cùng một khoảng cách mét, cost khác hẳn.</span><span class="rb">Kéo box detection (xanh ngọc). Cost = 1 − IoU; cặp có IoU &lt; min_iou nhận INF_COST, tức "không bao giờ ghép".</span></p></div></div>
+  <div class="body c21">
+    <div class="col"><div class="wfig"><svg id="gateFig" viewBox="0 0 760 470" role="img" aria-label="Sân chơi gate"></svg></div>
+      <div class="legend ab"><span><i style="background:var(--x)"></i>vị trí dự đoán</span><span><i style="background:var(--cst)"></i>gate χ² 99 % (9.21) · nét đứt 95 % (5.99)</span><span><i style="background:var(--ink3)"></i>Euclid 2 m (baseline thang B)</span><span><i style="background:var(--z)"></i>phép đo (kéo được)</span></div>
+      <div class="legend rb"><span><i style="background:var(--x)"></i>box dự đoán của track</span><span><i style="background:var(--z)"></i>box detection (kéo được)</span><span><i style="background:var(--cst);opacity:.5"></i>phần giao</span></div>
+    </div>
+    <div class="col">
+      <div class="ab">
+        <div class="range" style="--c:var(--p)"><span>σ dọc của S (track A)</span><input id="gSl" type="range" min="0.3" max="3" step="0.05" value="1.6"><output id="gSlO"></output></div>
+        <div class="range" style="--c:var(--p)"><span>σ ngang của S (track A)</span><input id="gSw" type="range" min="0.2" max="2" step="0.05" value="0.6"><output id="gSwO"></output></div>
+        <div class="range" style="--c:var(--p)"><span>góc</span><input id="gRot" type="range" min="-90" max="90" step="5" value="20"><output id="gRotO"></output></div>
+        <div class="seg" id="gTrack" style="margin-top:.3em"></div>
+      </div>
+      <div class="rb">
+        <div class="range" style="--c:var(--cst)"><span>min_iou (gate tầng 1)</span><input id="gMin" type="range" min="0" max="0.9" step="0.05" value="0.2"><output id="gMinO"></output></div>
+        <div class="range" style="--c:var(--z)"><span>cỡ box detection</span><input id="gSc" type="range" min="0.6" max="1.4" step="0.02" value="1"><output id="gScO"></output></div>
+      </div>
+      <div class="card" id="gateOut"></div>
+      <details class="hint"><summary>Bí? Thử thế này · TODO 3</summary><div><ol class="small">
+        <li class="ab">Hai vòng lặp i (track), j (phép đo) là đủ đúng; tối ưu sau. Mỗi ô: <b class="qy">y</b> = <b class="qz">z</b>ⱼ − H<b class="qx">x</b>ᵢ, S = H<b class="qp">P</b>ᵢHᵀ + Rⱼ, d² = <b class="qy">y</b>ᵀS⁻¹<b class="qy">y</b>.</li>
+        <li class="ab">Mỗi phép đo có R riêng (nhiễu tăng theo khoảng cách): đừng dùng một R cho mọi cột.</li>
+        <li class="rb">Giao = phần chồng theo x nhân phần chồng theo y, mỗi phần kẹp về ≥ 0. Hợp = diện tích A + diện tích B − giao.</li>
+        <li class="rb">Có thể tính cả ma trận bằng broadcasting (T, 1, 4) với (1, D, 4), hoặc hai vòng lặp.</li>
+        <li>Ô bị gate loại nhận <code>INF_COST</code>, không phải <code>inf</code> hay NaN.</li>
+        <li>Đầu vào rỗng (0 track hoặc 0 detection) phải trả mảng shape (T, D), không lỗi.</li></ol>
+        <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo3</pre></div></details>
+      <div class="callout ab"><b class="k">Tự kiểm</b><span class="small">Cùng khoảng cách 3 m, vì sao track bất định hơn cho cost <b>nhỏ</b> hơn? Kéo phép đo rồi so hai dòng A và B.</span></div>
+      <div class="callout rb"><b class="k">Tự kiểm</b><span class="small">Hai box cùng cỡ lệch nhau nửa chiều rộng thì IoU là bao nhiêu? Tính tay trước, rồi kéo để kiểm.</span></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="gate-1"><span><code>-k todo3</code> xanh</span></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="assign" data-sec="s2" data-group="Ghép cặp" data-title="TODO 4 · Hungarian vs greedy" data-at="55" style="--c:var(--cst);--ct:var(--cstt)">
+  <style>
+    #assign .mx{display:grid;gap:4px;font:700 calc(var(--u)*1.1) var(--f-mono)}
+    #assign .mx input{width:100%;min-width:0;text-align:center;border:1px solid var(--line);border-radius:.35em;padding:.35em .1em;background:var(--board);font:inherit;color:var(--ink)}
+    #assign .mx input.over{background:var(--tint);color:var(--ink3);text-decoration:line-through}
+    #assign .mx .hd{font-size:.8em;color:var(--ink3);text-align:center;align-self:center}
+    #assign .res{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.7)}
+    #assign .res .card{padding:calc(var(--u)*.7) calc(var(--u)*.8)}
+    #assign .mm{display:grid;gap:3px;font:600 calc(var(--u)*.92) var(--f-mono);margin:.4em 0}
+    #assign .mm span{text-align:center;padding:.3em 0;border-radius:.3em;background:var(--tint);color:var(--ink3)}
+    #assign .mm span.x{background:var(--board);color:var(--ink3);opacity:.5;text-decoration:line-through}
+    #assign .mm span.pick{background:var(--cst);color:var(--board)}
+    #assign .mm span.now{outline:3px solid var(--y)}
+    #assign .tot{font:800 calc(var(--u)*1.7)/1 var(--f-display);color:var(--c)}
+  </style>
+  <div class="head"><div><div class="kick"><b>07</b>TODO 4<span class="clk">0:55 → 1:05 · 10′</span></div>
+    <h2>Greedy lấy cặp rẻ nhất trước. Hungarian nhìn cả ma trận. Gate phải áp <em>trước</em> khi giải.</h2>
+    <p class="lede">Sửa số trong ma trận cost (hàng = track, cột = detection) hoặc chọn một mẫu. Ô vượt <code>max_cost</code> bị gạch: đó là gate.</p></div></div>
+  <div class="body c13">
+    <div class="col">
+      <div class="chips" id="asPre"></div>
+      <div style="display:flex;gap:.6em;align-items:center"><span class="small muted">cỡ</span><div class="seg" id="asSize"></div></div>
+      <div class="mx" id="asMx"></div>
+      <label class="range" style="--c:var(--cst);grid-template-columns:auto auto 1fr"><span>max_cost (gate)</span><input id="asMax" class="txt" type="text" value="1000" style="width:6em"><span class="small muted">ô lớn hơn số này bị gate loại</span></label>
+      <div class="btns"><button class="btn" id="asStep" type="button">Greedy từng bước ▸</button><button class="btn ghost" id="asRand" type="button">ngẫu nhiên</button></div>
+    </div>
+    <div class="col">
+      <div class="res" id="asRes"></div>
+      <div class="card tint" id="asSay"></div>
+      <div class="grid2" style="display:grid;grid-template-columns:1.2fr 1fr;gap:calc(var(--u)*.8);align-items:start">
+        <details class="hint"><summary>Bí? Thử thế này · TODO 4</summary><div><ol class="small">
+          <li><b>Hungarian:</b> chép ma trận, thay mọi ô &gt; max_cost bằng <code>INF_COST</code>, gọi <code>linear_sum_assignment</code> (đã import sẵn), rồi bỏ cặp nào vẫn &gt; max_cost.</li>
+          <li><b>Greedy:</b> lặp: tìm ô nhỏ nhất còn lại; nếu nó &gt; max_cost thì dừng; ghép; loại hàng và cột đó.</li>
+          <li>Trả <code>matches</code> sắp theo hàng; hai list unmatched tăng dần. Ma trận chữ nhật và rỗng cũng phải chạy.</li></ol>
+          <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo4</pre></div></details>
+        <div class="col" style="gap:.4em"><div class="callout"><b class="k">Tự kiểm</b><span class="small">Với <code>[[1, 2], [2, 100]]</code>: greedy cho tổng bao nhiêu, Hungarian bao nhiêu? Tính tay rồi chọn mẫu đó để kiểm.</span></div>
+          <label class="check"><input type="checkbox" data-ck="assign-1"><span><code>-k todo4</code> xanh</span></label></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="life" data-sec="s2" data-group="Ghép cặp" data-title="TODO 5 · vòng đời track" data-at="65" style="--c:var(--g);--ct:var(--gt)">
+  <style>
+    #life .hist{display:flex;gap:3px;flex-wrap:wrap;min-height:2em}
+    #life .hist span{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);border-radius:.3em;display:grid;place-items:center;font:700 calc(var(--u)*.8) var(--f-mono);color:var(--board)}
+  </style>
+  <div class="head"><div><div class="kick"><b>08</b>TODO 5<span class="clk">1:05 → 1:20 · cùng TODO 6</span></div>
+    <h2>Một track phải chứng minh mình là thật, và được chờ một lúc khi biến mất.</h2>
+    <p class="lede">Bấm "ghép được" hoặc "không ghép" từng khung, xem trạng thái, <code>hits</code> và <code>time_since_update</code> đổi thế nào.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="wfig"><svg id="lifeFig" viewBox="0 0 820 360" role="img" aria-label="Máy trạng thái của một track"></svg></div>
+      <div class="btns"><button class="btn" id="lfHit" type="button" style="--c:var(--z)">✓ ghép được</button><button class="btn" id="lfMiss" type="button" style="--c:var(--y)">✗ không ghép</button><button class="btn ghost" id="lfReset" type="button">↺ track mới</button></div>
+      <div class="hist" id="lfHist"></div>
+    </div>
+    <div class="col">
+      <div class="range"><span>n_init</span><input id="lfN" type="range" min="1" max="6" step="1" value="3"><output id="lfNO"></output></div>
+      <div class="range"><span>max_age</span><input id="lfA" type="range" min="0" max="12" step="1" value="4"><output id="lfAO"></output></div>
+      <div class="card"><dl class="kv" id="lfKv"></dl></div>
+      <details class="hint"><summary>Bí? Thử thế này · TODO 5</summary><div><ol class="small">
+        <li>Hàm sửa <code>track</code> tại chỗ <b>và</b> trả lại nó.</li>
+        <li>Thứ tự khi được ghép: tăng <code>hits</code>, đặt lại tuổi, rồi mới xét lên "confirmed".</li>
+        <li>Không ghép: "tentative" chết ngay (giống DeepSORT); "confirmed" chỉ chết khi tuổi <b>vượt</b> max_age (dấu &gt;, không phải ≥).</li></ol>
+        <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo5</pre></div></details>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="life-1"><span><code>-k todo5</code> xanh</span></label></div>
+      <p class="small muted" style="margin:0">Track "confirmed" đang không được ghép vẫn sống (đang <i>coast</i>), nhưng mặc định không được xuất ra để chấm (<code>output_coast = 0</code>).</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="byte" data-sec="s2" data-group="Ghép cặp" data-title="TODO 6 · ByteTrack hai tầng" data-at="65" style="--c:var(--k);--ct:var(--kt)">
+  <div class="head"><div><div class="kick"><b>09</b>TODO 6<span class="clk">1:05 → 1:20</span></div>
+    <h2>Detection điểm thấp thường là vật bị che. Đừng vứt: dùng nó để cứu track đã có.</h2>
+    <p class="lede">Bấm qua từng tầng. Kéo ngưỡng <code>high</code> và <code>low</code> để xem detection nào đổi vai.</p></div></div>
+  <div class="body c21">
+    <div class="col">
+      <div class="wfig"><svg id="byteFig" viewBox="0 0 760 430" role="img" aria-label="ByteTrack hai tầng"></svg></div>
+      <div class="legend"><span><i style="background:var(--x)"></i>track (dự đoán)</span><span><i style="background:var(--z)"></i>detection, đậm = điểm cao</span><span><i style="background:var(--cst)"></i>cặp được ghép</span><span><i style="background:var(--y)"></i>bị bỏ</span></div>
+    </div>
+    <div class="col">
+      <div class="seg" id="byStage"></div>
+      <div class="range" style="--c:var(--z)"><span>high</span><input id="byHi" type="range" min="0.2" max="0.95" step="0.05" value="0.6"><output id="byHiO"></output></div>
+      <div class="range" style="--c:var(--z)"><span>low</span><input id="byLo" type="range" min="0" max="0.5" step="0.05" value="0.1"><output id="byLoO"></output></div>
+      <div class="card" id="byOut" style="flex:1"></div>
+      <details class="hint"><summary>Bí? Thử thế này · TODO 6</summary><div><ol class="small">
+        <li>Tách chỉ số detection thành hai list theo điểm: cao (≥ high) và thấp (low ≤ điểm &lt; high). Dưới low: không bao giờ dùng.</li>
+        <li><code>cost_fn(list_track, list_det)</code> trả ma trận theo <b>vị trí trong list con</b>; khi trả kết quả, đổi về chỉ số gốc.</li>
+        <li>Tầng 2 chỉ nhận track <b>chưa</b> được ghép ở tầng 1, gate chặt hơn (<span class="ab"><code>gate_2</code> 5.99</span><span class="rb"><code>max_cost_2</code> 0.5</span>).</li>
+        <li>Chỉ trả detection điểm <b>cao</b> chưa ghép (để mở track mới); detection thấp còn lại bị bỏ.</li></ol>
+        <pre class="term" style="margin-top:.4em">$ python -m pytest -q tests -k todo6</pre></div></details>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="byte-1"><span><code>-k todo6</code> xanh</span></label><label class="check"><input type="checkbox" data-ck="byte-2"><span>Trả lời được: vì sao detection điểm thấp không được mở track mới?</span></label></div>
+    </div>
+  </div>
+</section>

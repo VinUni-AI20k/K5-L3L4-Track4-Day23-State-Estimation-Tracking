@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-label="Lộ trình lab N23: cài đặt, TODO 1–2, TODO 3–6, A, TODO 7–8, B, C, diagnose, D, báo cáo">
+<title>Lộ trình lab N23: cài đặt, TODO 1–2, TODO 3–6, A, TODO 7–8, B, C, diagnose, D, báo cáo</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7385"/></marker></defs>
+<rect x="0.5" y="0.5" width="1199" height="329" rx="16" fill="#faf8f3" stroke="#d9d4c7" stroke-width="1"/>
+<text x="40" y="44" font-size="22" font-weight="800" fill="#1d2330" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Lab N23 · một đường thẳng, 3 giờ</text>
+<text x="40" y="70" font-size="15" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Mỗi bước dùng kết quả của bước trước. ◆ = viết predict trước khi chạy thí nghiệm đó.</text>
+<rect x="41.5" y="112" width="59.2222" height="54" rx="7" fill="#4b5565" stroke="none" stroke-width="0"/>
+<text x="71.1111" y="145" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" ></text>
+<rect x="103.722" y="112" width="183.667" height="54" rx="7" fill="#2f6db5" stroke="none" stroke-width="0"/>
+<text x="195.556" y="136" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Kalman</text>
+<text x="195.556" y="156" font-size="13.5" font-weight="500" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >TODO 1–2</text>
+<rect x="290.389" y="112" width="245.889" height="54" rx="7" fill="#c2661a" stroke="none" stroke-width="0"/>
+<text x="413.333" y="136" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Ghép cặp</text>
+<text x="413.333" y="156" font-size="13.5" font-weight="500" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >TODO 3–6</text>
+<rect x="539.278" y="112" width="90.3333" height="54" rx="7" fill="#2c8653" stroke="none" stroke-width="0"/>
+<text x="584.444" y="136" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >A</text>
+<text x="584.444" y="156" font-size="13.5" font-weight="500" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Q × R</text>
+<text x="541.278" y="104" font-size="15" font-weight="700" fill="#b8892b" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >◆</text>
+<rect x="632.611" y="112" width="90.3333" height="54" rx="7" fill="#2f6db5" stroke="none" stroke-width="0"/>
+<text x="677.778" y="136" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >TODO 7–8</text>
+<rect x="725.944" y="112" width="59.2222" height="54" rx="7" fill="#2c8653" stroke="none" stroke-width="0"/>
+<text x="755.556" y="145" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >B</text>
+<text x="727.944" y="104" font-size="15" font-weight="700" fill="#b8892b" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >◆</text>
+<rect x="788.167" y="112" width="28.1111" height="54" rx="7" fill="#2c8653" stroke="none" stroke-width="0"/>
+<text x="802.222" y="145" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >C</text>
+<text x="790.167" y="104" font-size="15" font-weight="700" fill="#b8892b" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >◆</text>
+<rect x="819.278" y="112" width="59.2222" height="54" rx="7" fill="#7a4fc0" stroke="none" stroke-width="0"/>
+<text x="848.889" y="145" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" ></text>
+<rect x="881.5" y="112" width="90.3333" height="54" rx="7" fill="#2c8653" stroke="none" stroke-width="0"/>
+<text x="926.667" y="136" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >D</text>
+<text x="926.667" y="156" font-size="13.5" font-weight="500" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >mở</text>
+<text x="883.5" y="104" font-size="15" font-weight="700" fill="#b8892b" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >◆</text>
+<rect x="974.833" y="112" width="183.667" height="54" rx="7" fill="#b8326e" stroke="none" stroke-width="0"/>
+<text x="1066.67" y="136" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Báo cáo</text>
+<text x="1066.67" y="156" font-size="13.5" font-weight="500" fill="#ffffff" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >verify · nộp</text>
+<line x1="71.1111" y1="170" x2="71.1111" y2="190" stroke="#4b5565" stroke-width="1.5"/>
+<text x="71.1111" y="206" font-size="14" font-weight="700" fill="#4b5565" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Cài đặt · check</text>
+<line x1="848.889" y1="170" x2="848.889" y2="190" stroke="#7a4fc0" stroke-width="1.5"/>
+<text x="848.889" y="206" font-size="14" font-weight="700" fill="#7a4fc0" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >diagnose · view</text>
+<text x="40" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >0:00</text>
+<line x1="40" y1="224" x2="40" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<text x="226.667" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >0:30</text>
+<line x1="226.667" y1="224" x2="226.667" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<text x="413.333" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >1:00</text>
+<line x1="413.333" y1="224" x2="413.333" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<text x="600" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >1:30</text>
+<line x1="600" y1="224" x2="600" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<text x="786.667" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >2:00</text>
+<line x1="786.667" y1="224" x2="786.667" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<text x="973.333" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >2:30</text>
+<line x1="973.333" y1="224" x2="973.333" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<text x="1160" y="242" font-size="13" font-weight="500" fill="#6b7385" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >3:00</text>
+<line x1="1160" y1="224" x2="1160" y2="230" stroke="#d9d4c7" stroke-width="1.5"/>
+<rect x="40" y="278" width="14" height="14" rx="3" fill="#4b5565" stroke="none" stroke-width="0"/>
+<text x="60" y="290" font-size="14" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Cài đặt</text>
+<rect x="139.2" y="278" width="14" height="14" rx="3" fill="#2f6db5" stroke="none" stroke-width="0"/>
+<text x="159.2" y="290" font-size="14" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Kalman · TODO của bộ lọc</text>
+<rect x="367.6" y="278" width="14" height="14" rx="3" fill="#c2661a" stroke="none" stroke-width="0"/>
+<text x="387.6" y="290" font-size="14" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Cost · gán · vòng đời · ByteTrack</text>
+<rect x="664.4" y="278" width="14" height="14" rx="3" fill="#2c8653" stroke="none" stroke-width="0"/>
+<text x="684.4" y="290" font-size="14" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Thí nghiệm A B C D</text>
+<rect x="847.2" y="278" width="14" height="14" rx="3" fill="#7a4fc0" stroke="none" stroke-width="0"/>
+<text x="867.2" y="290" font-size="14" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Phân tích</text>
+<rect x="961.6" y="278" width="14" height="14" rx="3" fill="#b8326e" stroke="none" stroke-width="0"/>
+<text x="981.6" y="290" font-size="14" font-weight="400" fill="#4a5263" text-anchor="start" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" >Báo cáo và nộp</text>
+</svg>

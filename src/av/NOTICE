@@ -1,0 +1,6 @@
+src/av/avsim/ là bản sao nguyên vẹn (không sửa) của gói Python trong repo AI20K-AV-SIM
+(VinUni-AI20k/AI20K-AV-SIM, commit e1486df884b1d8a0e2e037cdd13afe6a899598ce),
+tác giả: anh Nguyễn Mậu Dũng, giấy phép MIT (xem src/av/avsim/LICENSE và src/av/LICENSE).
+Thư mục reference/ (lời giải mẫu của repo gốc) không được sao chép.
+
+Kịch bản giờ cao điểm (src/av/av_lab/rush_hour.py) viết riêng cho Day 23, dùng API công khai của avsim.

@@ -1,0 +1,127 @@
+<!-- ======================= NỘP ======================= -->
+<section class="board" id="report" data-sec="s5" data-group="Báo cáo và nộp" data-title="Báo cáo: viết gì, được bao nhiêu" data-at="150" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #report .rub{display:flex;height:calc(var(--u)*3.6);border-radius:calc(var(--u)*.6);overflow:hidden;gap:2px}
+    #report .rub button{border:0;cursor:pointer;color:#fff;font:700 calc(var(--u)*.9)/1.15 var(--f-body);padding:0 .4em;text-align:left;opacity:.82}
+    #report .rub button.on{opacity:1;outline:3px solid var(--ink);outline-offset:-3px}
+    #report .secs{display:flex;flex-direction:column;gap:calc(var(--u)*.35);overflow:auto;min-height:0}
+    #report .sec{display:grid;grid-template-columns:auto 1fr auto;gap:.2em .7em;align-items:baseline;border-bottom:1px solid var(--line);padding:.3em 0;font-size:calc(var(--u)*.95)}
+    #report .sec b.pt{font:800 1.05em var(--f-mono);color:var(--c)}
+    #report .sec span.q{grid-column:2/4;color:var(--ink2);font-size:.95em}
+    #report .score{font:800 calc(var(--u)*2.4)/1 var(--f-display);color:var(--c)}
+  </style>
+  <div class="head"><div><div class="kick"><b>20</b>Báo cáo<span class="clk">2:30 → 3:00 · 30′, viết trong lúc verify chạy</span></div>
+    <h2>Báo cáo là 30 điểm, nhưng mục A–D cũng chấm qua báo cáo. Mỗi con số cần metric, split, mật độ, cách tổng hợp.</h2></div></div>
+  <div class="body c112">
+    <div class="col">
+      <span class="lbl">Thang 100 (bấm một khối)</span>
+      <div class="rub" id="rub"></div>
+      <div class="card" id="rubInfo" style="flex:1"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Mẫu báo cáo · <span class="rb">TEMPLATE-ROBOT.md</span><span class="ab">TEMPLATE-AV.md</span></span>
+      <div class="secs" id="repSecs"></div>
+      <pre class="term">$ cp report/individual/TEMPLATE-<i class="bup">ROBOT</i>.md report/individual/<i class="ms">MSSV</i>_HoTen.md</pre>
+    </div>
+    <div class="col">
+      <span class="lbl">Tự kiểm trước khi nộp</span>
+      <div class="todo" id="repChk"></div>
+      <div style="display:flex;align-items:baseline;gap:.6em"><span class="score" id="repScore">0/12</span><span class="small muted">mục đã đạt</span></div>
+      <div class="callout"><b class="k">Cách viết số</b><span class="small"><code>HOTA 0.xyz (eval, normal, trung bình 4 seed)</code>. Lấy từ <code>results.json</code> hoặc <code>results/*.csv</code>; không chép từ màn hình rồi làm tròn tuỳ ý.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="verify" data-sec="s5" data-group="Báo cáo và nộp" data-title="verify.py: đọc FAIL và WARN" data-at="150" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #verify textarea{flex:1;font:calc(var(--u)*.88)/1.4 var(--f-mono);min-height:calc(var(--u)*10)}
+    #verify .vl{border-left:calc(var(--u)*.3) solid var(--c);padding:.35em .7em;margin:.3em 0;border-radius:0 .4em .4em 0;background:var(--ct)}
+    #verify .vl.FAIL{--c:var(--bad);--ct:var(--badt)}#verify .vl.WARN{--c:var(--warn);--ct:var(--warnt)}#verify .vl.OK{--c:var(--ok);--ct:var(--okt)}
+    #verify .vl code{white-space:normal}
+    #verify .vl .src{font:calc(var(--u)*.85) var(--f-mono);color:var(--ink3);display:block;margin-bottom:.2em;word-break:break-word}
+    #verify .vout{overflow:auto;min-height:0;flex:1}
+  </style>
+  <div class="head"><div><div class="kick"><b>21</b>Tái lập · 10 điểm<span class="clk">2:30 → bấm trước khi viết báo cáo</span></div>
+    <h2>Dán đầu ra của verify. Mỗi dòng FAIL / WARN được giải nghĩa kèm việc cần làm.</h2></div></div>
+  <div class="body c2">
+    <div class="col">
+      <pre class="term">$ cd src/<i class="bdir">robot</i>
+$ python verify.py --mssv <i class="ms">MSSV</i> --rerun</pre>
+      <textarea class="txt" id="vfIn" spellcheck="false" placeholder="Dán toàn bộ đầu ra của verify.py vào đây (chỉ xử lý trong trình duyệt)"></textarea>
+      <div class="btns"><button class="btn ghost" id="vfSample" type="button">ví dụ đầu ra</button><button class="btn ghost" id="vfClear" type="button">xoá</button><span class="small muted">FAIL = phải sửa · WARN = giải thích trong báo cáo</span></div>
+    </div>
+    <div class="col"><div class="card vout" id="vfOut"></div>
+      <div class="todo"><label class="check"><input type="checkbox" data-ck="verify-1"><span><code>verify.py --rerun</code>: 0 FAIL</span></label></div></div>
+  </div>
+</section>
+
+<section class="board" id="submit" data-sec="s5" data-group="Báo cáo và nộp" data-title="Nộp bài" data-at="170" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>#submit .rn{font:700 calc(var(--u)*1.25) var(--f-mono);word-break:break-all;color:var(--c)}</style>
+  <div class="head"><div><div class="kick"><b>22</b>Nộp<span class="clk">hạn mặc định 23:59 · 09/12/2026 (UTC+7)</span></div>
+    <h2>Một URL fork. Kiểm trong cửa sổ ẩn danh trước khi nộp.</h2></div></div>
+  <div class="body c3">
+    <div class="col">
+      <span class="lbl">Tên repo</span>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:.5em;align-items:center" class="small">
+        <span class="muted">Lớp</span><div class="seg" id="snLvl"></div>
+        <span class="muted">Họ tên</span><input class="txt" id="snName" type="text" placeholder="Nguyễn Văn An" spellcheck="false">
+      </div>
+      <div class="card"><div class="rn" id="snRepo"></div><p class="small muted" style="margin:.3em 0 0">Họ tên viết liền, không dấu. Báo cáo: <code id="snRep"></code></p></div>
+      <pre class="term">$ git add src/<i class="bdir">robot</i> report/individual
+$ git status    <span class="d"># kiểm: không có view_*.html, không có .venv</span>
+$ git commit -m "Day 23 <i class="bup">ROBOT</i>"
+$ git push origin HEAD</pre>
+    </div>
+    <div class="col">
+      <span class="lbl">Tệp phải có trong src/<span class="bdir">robot</span>/</span>
+      <div class="todo" id="snFiles"></div>
+    </div>
+    <div class="col">
+      <span class="lbl">Bước cuối</span>
+      <div class="todo">
+        <label class="check"><input type="checkbox" data-ck="sub-1"><span>Mở URL fork trong cửa sổ ẩn danh: thấy commit cuối, báo cáo, tệp kết quả</span></label>
+        <label class="check"><input type="checkbox" data-ck="sub-2"><span>Nộp URL vào mục Day 23 Track 4 trên LMS theo thông báo của Key Coach</span></label>
+        <label class="check"><input type="checkbox" data-ck="sub-3"><span>Không có token, mật khẩu, khoá API trong repo</span></label>
+      </div>
+      <div class="callout"><b class="k">Làm cả hai nhánh?</b><span class="small">Cùng fork, cùng MSSV, cùng tệp báo cáo. Chạy verify ở <b>cả hai</b> thư mục, thêm mục <code># Nhánh phụ</code> ở cuối báo cáo. Xem trang cuối.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="bonus" data-sec="s5" data-group="Báo cáo và nộp" data-title="Bonus, nhánh phụ, đọc thêm" style="--c:var(--k);--ct:var(--kt)">
+  <div class="head"><div><div class="kick"><b>23</b>Tuỳ chọn · sau khi nhánh chính không còn FAIL</div>
+    <h2>Còn thời gian? Một bonus của nhánh, hoặc chạy nhánh kia để so sánh.</h2></div></div>
+  <div class="body c3">
+    <div class="col">
+      <div class="card rb"><span class="lbl">Bonus Robot · +10 · reid_lookup</span>
+        <p class="small">Người ra khỏi khung rồi quay lại có lấy lại ID cũ không? Tìm trong "thư viện" các track confirmed vừa bị xoá phần tử gần nhất theo 1 − cos; trả ID nếu đủ gần.</p>
+        <p class="small">Bật trong D: <code>{"appearance": true, "reid_memory": …}</code>. Đo IDSW, IDF1, HOTA và soi trường hợp hai người mặc giống nhau.</p>
+        <pre class="term">$ python -m pytest -q tests -k bonus</pre></div>
+      <div class="card ab"><span class="lbl">Bonus AV · +10 · oru_reupdate (OC-SORT)</span>
+        <p class="small">Sau một quãng bị che, quay lại trạng thái ngay sau lần update cuối và chạy lại từng bước với phép đo ảo nằm trên đoạn thẳng nối phép đo cũ và mới.</p>
+        <p class="small">Bật trong D: <code>{"oru": true}</code>. Đo trên tuning và eval; gợi ý: quãng bị che thực tế dài bao nhiêu bước?</p>
+        <pre class="term">$ python -m pytest -q tests -k bonus</pre></div>
+      <p class="small muted">Bonus tối đa +10; điểm cuối không quá 100.</p>
+    </div>
+    <div class="col">
+      <div class="card"><span class="lbl">Nhánh phụ · tối đa +10</span>
+        <table class="mini"><tr><th>Mục</th><th>Điểm</th></tr>
+          <tr><td><code>verify.py --rerun</code> ở nhánh phụ không còn FAIL</td><td class="n">5</td></tr>
+          <tr><td>Mục <code># Nhánh phụ</code> cuối báo cáo, số khớp tệp kết quả</td><td class="n">3</td></tr>
+          <tr><td>Một đoạn: vì sao thang B của hai nhánh tăng ở những bậc khác nhau (trích ít nhất một số mỗi nhánh)</td><td class="n">2</td></tr></table>
+        <p class="small muted" style="margin:.4em 0 0">Chỉ xét khi nhánh chính không còn FAIL. Điểm cuối = min(100, nhánh chính + điểm cộng).</p>
+        <button class="btn ghost" id="swapBr" type="button" style="margin-top:.5em">Xem hướng dẫn cho nhánh <span class="other">AV</span> →</button></div>
+    </div>
+    <div class="col">
+      <div class="card tint"><span class="lbl">Đọc thêm (docs/READING.md)</span>
+        <ul class="t small">
+          <li><b>Kalman 1960</b>, Bar-Shalom ch. 5: nguồn của luật "NIS trung bình ≈ số chiều phép đo".</li>
+          <li><b>JPDA, MHT, RFS</b>: không chọn một cặp, mà giữ nhiều giả thuyết.</li>
+          <li><b>SORT → DeepSORT → ByteTrack → BoT-SORT → OC-SORT</b>: mỗi bài sửa một kiểu lỗi, khớp từng TODO.</li>
+          <li><b>Tracker 3D</b> (AB3DMOT, CenterPoint) và <b>end-to-end</b> (MOTR, Sparse4D).</li>
+          <li><b>HOTA</b> (Luiten 2021) và TrackEval.</li></ul></div>
+      <div class="callout"><b class="k">Câu hỏi để mang về</b><span class="small">Lỗi đổi ID còn lại của bạn cần thêm <i>thông tin</i> gì mà tracker chưa có? Đó là câu cuối của báo cáo mục 5.</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Hết. Chúc bạn giữ được ID.</span><button class="next" data-go="start">↺ Về trang đầu</button></div>
+</section>
